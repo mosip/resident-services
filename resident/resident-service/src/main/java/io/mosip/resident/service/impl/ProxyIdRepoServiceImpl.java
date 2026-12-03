@@ -96,6 +96,9 @@ public class ProxyIdRepoServiceImpl implements ProxyIdRepoService {
 			IdResponseDTO response = (IdResponseDTO) residentServiceRestClient.
 					deleteApi(ApiName.IDREPO_IDENTITY_DISCARD_DRAFT, pathsegments, "", "", IdResponseDTO.class);
 
+			if (response == null) {
+				throw new ApisResourceAccessException("Empty response received from IDREPO_IDENTITY_DISCARD_DRAFT");
+			}
 			if (response.getErrors() != null && !response.getErrors().isEmpty()){
 				if(response.getErrors().get(ResidentConstants.ZERO) != null && !response.getErrors().get(ResidentConstants.ZERO).toString().isEmpty() &&
 						response.getErrors().get(ResidentConstants.ZERO).getErrorCode() != null &&

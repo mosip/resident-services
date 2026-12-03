@@ -69,6 +69,9 @@ public class IdentityDataUtil {
 
     public Tuple3<JSONObject, String, IdResponseDTO1> getIdentityDataFromIndividualID(String individualId) throws ApisResourceAccessException, IOException, ResidentServiceCheckedException {
         IdResponseDTO1 idResponseDto = retrieveIdRepoJsonIdResponseDto(individualId);
+        if (idResponseDto == null || idResponseDto.getResponse() == null) {
+            throw new ApisResourceAccessException("Empty response received from identity repository");
+        }
         JSONObject idRepoJson = convertIdResponseIdentityObjectToJsonObject(idResponseDto.getResponse().getIdentity());
         String schemaJson = getSchemaJsonFromIdRepoJson(idRepoJson);
         return Tuples.of(idRepoJson, schemaJson, idResponseDto);

@@ -100,6 +100,9 @@ public class ResidentServiceRestClient {
 
 		Object obj = null;
 		String apiHostIpPort = environment.getProperty(apiName.name());
+		if (apiHostIpPort == null) {
+			throw new ApisResourceAccessException("API URL is not configured for " + apiName.name());
+		}
 		UriComponentsBuilder builder = null;
 		UriComponents uriComponents = null;
 		if (apiHostIpPort != null) {
@@ -113,6 +116,9 @@ public class ResidentServiceRestClient {
 			}
 
 			if (StringUtils.isNotEmpty(queryParamName)) {
+				if (queryParamValue == null) {
+					throw new ApisResourceAccessException("Query parameter value is missing for " + queryParamName);
+				}
 
 				String[] queryParamNameArr = queryParamName.split(",");
 				String[] queryParamValueArr = queryParamValue.split(",");
@@ -142,6 +148,9 @@ public class ResidentServiceRestClient {
 
 		Object obj = null;
 		String apiHostIpPort = environment.getProperty(apiName.name());
+		if (apiHostIpPort == null) {
+			throw new ApisResourceAccessException("API URL is not configured for " + apiName.name());
+		}
 		UriComponentsBuilder builder = null;
 		UriComponents uriComponents = null;
 		if (apiHostIpPort != null) {
@@ -187,6 +196,9 @@ public class ResidentServiceRestClient {
 			List<Object> queryParamValue, Class<?> responseType) throws ApisResourceAccessException {
 
 		String apiHostIpPort = environment.getProperty(apiName.name());
+		if (apiHostIpPort == null) {
+			throw new ApisResourceAccessException("API URL is not configured for " + apiName.name());
+		}
 		Object obj = null;
 		UriComponentsBuilder builder = null;
 		if (apiHostIpPort != null) {
@@ -338,6 +350,9 @@ public class ResidentServiceRestClient {
 				"ResidentServiceRestClient::deleteApi()::entry");
 		Object obj = null;
 		String apiHostIpPort = environment.getProperty(apiName.name());
+		if (apiHostIpPort == null) {
+			throw new ApisResourceAccessException("API URL is not configured for " + apiName.name());
+		}
 
 		UriComponentsBuilder builder = null;
 		UriComponents uriComponents = null;

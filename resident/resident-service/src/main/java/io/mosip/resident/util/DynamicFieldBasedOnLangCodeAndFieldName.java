@@ -52,6 +52,9 @@ public class DynamicFieldBasedOnLangCodeAndFieldName {
         try {
             responseWrapper = residentServiceRestClient.getApi(ApiName.DYNAMIC_FIELD_BASED_ON_LANG_CODE_AND_FIELD_NAME, pathsegments, queryParamName,
                     queryParamValue, ResponseWrapper.class);
+            if (responseWrapper == null) {
+            	throw new ApisResourceAccessException("Empty response received from DYNAMIC_FIELD_BASED_ON_LANG_CODE_AND_FIELD_NAME");
+            }
             if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
                 logger.error(responseWrapper.getErrors().get(0).toString());
                 throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),

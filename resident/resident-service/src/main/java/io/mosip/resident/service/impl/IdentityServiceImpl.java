@@ -123,7 +123,7 @@ public class IdentityServiceImpl implements IdentityService {
 
 	public String getClaimFromIdToken(String claim) {
 		AuthUserDetails authUserDetails= authUserDetailsUtil.getAuthUserDetails();
-		String idToken = authUserDetails.getIdToken();
+		String idToken = authUserDetails == null ? null : authUserDetails.getIdToken();
 		return getClaimValueFromJwtToken(idToken, claim);
 	}
 

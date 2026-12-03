@@ -75,6 +75,9 @@ public class PartnersByPartnerType {
                 ResponseWrapper<?> responseWrapper = (ResponseWrapper<?>) residentServiceRestClient.getApi(apiUrl,
                         pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
 
+                if (responseWrapper == null) {
+                	throw new ApisResourceAccessException("Empty response received from API");
+                }
                 if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
                     logger.error(responseWrapper.getErrors().get(0).toString());
                     throw new ResidentServiceCheckedException(responseWrapper.getErrors().get(0).getErrorCode(),

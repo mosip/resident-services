@@ -274,6 +274,10 @@ public class ResidentUpdateService {
 					"", "PacketGeneratorServiceImpl::generateRegistrationId():: RIDgeneration Api call started");
 			responseWrapper = (ResponseWrapper<?>) restClientService.getApi(ApiName.RIDGENERATION, pathsegments, "", "",
 					ResponseWrapper.class);
+			if (responseWrapper == null) {
+				throw new BaseCheckedException(ResidentErrorCode.BASE_EXCEPTION.getErrorCode(),
+						"Empty response received from RIDGENERATION");
+			}
 			if (CollectionUtils.isEmpty(responseWrapper.getErrors())) {
 				ridJson = mapper.readValue(mapper.writeValueAsString(responseWrapper.getResponse()), JSONObject.class);
 				logger.debug(LoggerFileConstant.SESSIONID.toString(),

@@ -96,6 +96,9 @@ public class IdentityUtil {
 			} else {
 				idResponseDTO1 = (IdResponseDTO1) cachedIdentityDataUtil.getIdentityData(id, IdResponseDTO1.class);
 			}
+			if (idResponseDTO1 == null) {
+				throw new ApisResourceAccessException("Empty response received from identity repository");
+			}
 			if(idResponseDTO1.getErrors() != null && idResponseDTO1.getErrors().size() > 0) {
 				throw new ResidentServiceCheckedException(ResidentErrorCode.API_RESOURCE_ACCESS_EXCEPTION.getErrorCode(),
 						idResponseDTO1.getErrors().get(0).getErrorCode() + " --> " + idResponseDTO1.getErrors().get(0).getMessage());
