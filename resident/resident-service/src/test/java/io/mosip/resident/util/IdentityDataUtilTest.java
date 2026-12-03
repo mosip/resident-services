@@ -1,6 +1,7 @@
 package io.mosip.resident.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.mosip.resident.constant.ResidentErrorCode;
 import io.mosip.resident.dto.NotificationRequestDtoV2;
 import io.mosip.resident.exception.IdRepoAppException;
 import io.mosip.resident.exception.ResidentServiceCheckedException;
@@ -120,5 +121,16 @@ public class IdentityDataUtilTest {
         String value = identityDataUtil.getAuthTypeCodefromkey("REQ");
         assertEquals("AMR", value);
         verify(acrMappingUtil, times(1)).getAmrAcrMapping();
+    }
+
+    @Test
+    public void getIdentityDataFromIndividualIDWhenNoResponseThrowsInvalidApiResponse() throws Exception {
+        // cachedIdentityDataUtil mock returns null when it is not stubbed
+        try {
+            identityDataUtil.getIdentityDataFromIndividualID("IND1");
+            fail("Expected ResidentServiceCheckedException");
+        } catch (ResidentServiceCheckedException e) {
+            assertEquals(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(), e.getErrorCode());
+        }
     }
 }
