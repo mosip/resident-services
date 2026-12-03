@@ -71,7 +71,7 @@ public class IdentityDataUtil {
         IdResponseDTO1 idResponseDto = retrieveIdRepoJsonIdResponseDto(individualId);
         if (idResponseDto == null || idResponseDto.getResponse() == null) {
             throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
-            		ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.IDREPO_IDENTITY_URL);
+                    ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.IDREPO_IDENTITY_URL);
         }
         JSONObject idRepoJson = convertIdResponseIdentityObjectToJsonObject(idResponseDto.getResponse().getIdentity());
         String schemaJson = getSchemaJsonFromIdRepoJson(idRepoJson);

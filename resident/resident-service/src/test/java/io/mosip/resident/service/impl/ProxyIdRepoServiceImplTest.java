@@ -138,7 +138,7 @@ public class ProxyIdRepoServiceImplTest {
         String eid = "EID-NULL";
         ResidentTransactionEntity entity = new ResidentTransactionEntity();
         entity.setAid("AID-NULL");
-        when(residentTransactionRepository.findById(eq(eid))).thenReturn(Optional.of(entity));
+        when(residentTransactionRepository.findById(eid)).thenReturn(Optional.of(entity));
 
         when(residentServiceRestClient.deleteApi(eq(ApiName.IDREPO_IDENTITY_DISCARD_DRAFT),
                 anyList(), anyString(), anyString(), eq(IdResponseDTO.class))).thenReturn(null);

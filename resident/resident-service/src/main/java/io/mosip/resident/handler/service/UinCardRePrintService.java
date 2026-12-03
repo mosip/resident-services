@@ -317,7 +317,7 @@ public class UinCardRePrintService {
                     ResponseWrapper.class);
             if (responseWrapper == null) {
                 throw new BaseCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
-                		ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.RIDGENERATION);
+                        ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.RIDGENERATION);
             }
             if (CollectionUtils.isEmpty(responseWrapper.getErrors())) {
                 ridJson = mapper.readValue(mapper.writeValueAsString(responseWrapper.getResponse()), JSONObject.class);
