@@ -117,7 +117,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					pathsegments, ResponseWrapper.class);
 
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from LOCATION_HIERARCHY_LEVEL_BY_LANGCODE_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.LOCATION_HIERARCHY_LEVEL_BY_LANGCODE_URL);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -147,7 +148,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					ApiName.IMMEDIATE_CHILDREN_BY_LOCATIONCODE_AND_LANGCODE_URL, pathsegments, ResponseWrapper.class);
 
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from IMMEDIATE_CHILDREN_BY_LOCATIONCODE_AND_LANGCODE_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.IMMEDIATE_CHILDREN_BY_LOCATIONCODE_AND_LANGCODE_URL);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -177,7 +179,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					pathsegments, ResponseWrapper.class);
 
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from LOCATION_INFO_BY_LOCCODE_AND_LANGCODE_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.LOCATION_INFO_BY_LOCCODE_AND_LANGCODE_URL);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -209,7 +212,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					pathsegements, ResponseWrapper.class);
 
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from COORDINATE_SPECIFIC_REGISTRATION_CENTERS_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.COORDINATE_SPECIFIC_REGISTRATION_CENTERS_URL);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -246,7 +250,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					ResponseWrapper.class);
 
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from APPLICANT_VALID_DOCUMENT_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.APPLICANT_VALID_DOCUMENT_URL);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -283,7 +288,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
 
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from REGISTRATION_CENTER_FOR_LOCATION_CODE_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.REGISTRATION_CENTER_FOR_LOCATION_CODE_URL);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -331,7 +337,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					queryParamName, queryParamValue, ResponseWrapper.class);
 
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from REGISTRATION_CENTER_BY_LOCATION_TYPE_AND_SEARCH_TEXT_PAGINATED_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.REGISTRATION_CENTER_BY_LOCATION_TYPE_AND_SEARCH_TEXT_PAGINATED_URL);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -361,7 +368,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					ResponseWrapper.class);
 
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from WORKING_DAYS_BY_REGISTRATION_ID");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.WORKING_DAYS_BY_REGISTRATION_ID);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -400,7 +408,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			responseWrapper = (ResponseWrapper<?>) residentServiceRestClient.getApi(ApiName.LATEST_ID_SCHEMA_URL,
 					pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from LATEST_ID_SCHEMA_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.LATEST_ID_SCHEMA_URL);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -429,7 +438,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			response = residentServiceRestClient.getApi(ApiName.TEMPLATES_BY_LANGCODE_AND_TEMPLATETYPECODE_URL,
 					pathsegments, ResponseWrapper.class);
 			if (response == null) {
-				throw new ApisResourceAccessException("Empty response received from TEMPLATES_BY_LANGCODE_AND_TEMPLATETYPECODE_URL");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.TEMPLATES_BY_LANGCODE_AND_TEMPLATETYPECODE_URL);
 			}
 			if (response.getErrors() != null && !response.getErrors().isEmpty()) {
 				logger.error(response.getErrors().get(0).toString());
@@ -486,7 +496,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			responseWrapper = (ResponseWrapper<?>) residentServiceRestClient.getApi(ApiName.LOCATION_HIERARCHY,
 					pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from LOCATION_HIERARCHY");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.LOCATION_HIERARCHY);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
@@ -620,7 +631,8 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 		try {
 			responseWrapper=residentServiceRestClient.getApi(ApiName.DOCUMENT_TYPE_BY_DOCUMENT_CATEGORY_AND_LANG_CODE, pathsegments, ResponseWrapper.class);
 			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from DOCUMENT_TYPE_BY_DOCUMENT_CATEGORY_AND_LANG_CODE");
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.DOCUMENT_TYPE_BY_DOCUMENT_CATEGORY_AND_LANG_CODE);
 			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());

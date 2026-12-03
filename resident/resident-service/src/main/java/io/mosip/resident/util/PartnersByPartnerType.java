@@ -76,7 +76,8 @@ public class PartnersByPartnerType {
                         pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
 
                 if (responseWrapper == null) {
-                	throw new ApisResourceAccessException("Empty response received from API");
+                	throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+                			ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + apiUrl);
                 }
                 if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
                     logger.error(responseWrapper.getErrors().get(0).toString());

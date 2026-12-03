@@ -186,7 +186,7 @@ public class Utilities {
 				"Utilities::getUinByVid():: RETRIEVEIUINBYVID GET service call ended successfully");
 
 		if (response == null) {
-			throw new ApisResourceAccessException("Empty response received from GETUINBYVID");
+			throw new ApisResourceAccessException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.GETUINBYVID);
 		}
 		if (!response.getErrors().isEmpty()) {
 			throw new IndividualIdNotFoundException(String.format("%s: %s", ResidentErrorCode.INVALID_INDIVIDUAL_ID.getErrorMessage(), vid));
@@ -212,7 +212,7 @@ public class Utilities {
 				"Utilities::getRidByIndividualId():: GET_RID_BY_INDIVIDUAL_ID GET service call ended successfully");
 
 		if (response == null) {
-			throw new ApisResourceAccessException("Empty response received from GET_RID_BY_INDIVIDUAL_ID");
+			throw new ApisResourceAccessException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.GET_RID_BY_INDIVIDUAL_ID);
 		}
 		if (!response.getErrors().isEmpty()) {
 			throw new IndividualIdNotFoundException("Individual ID not found exception");
@@ -233,7 +233,8 @@ public class Utilities {
 		ResponseWrapper<?> responseWrapper = (ResponseWrapper<?>)residentServiceRestClient.getApi(ApiName.GET_RID_STATUS,
 				pathsegments, ResponseWrapper.class);
 		if (responseWrapper == null) {
-			throw new ApisResourceAccessException("Empty response received from GET_RID_STATUS");
+			throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+					ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.GET_RID_STATUS);
 		}
 		if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 			logger.debug(responseWrapper.getErrors().get(0).toString());
