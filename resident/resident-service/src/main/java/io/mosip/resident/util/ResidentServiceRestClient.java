@@ -100,9 +100,6 @@ public class ResidentServiceRestClient {
 
 		Object obj = null;
 		String apiHostIpPort = environment.getProperty(apiName.name());
-		if (apiHostIpPort == null) {
-			throw new ApisResourceAccessException("API URL is not configured for " + apiName.name());
-		}
 		UriComponentsBuilder builder = null;
 		UriComponents uriComponents = null;
 		if (apiHostIpPort != null) {
@@ -148,9 +145,6 @@ public class ResidentServiceRestClient {
 
 		Object obj = null;
 		String apiHostIpPort = environment.getProperty(apiName.name());
-		if (apiHostIpPort == null) {
-			throw new ApisResourceAccessException("API URL is not configured for " + apiName.name());
-		}
 		UriComponentsBuilder builder = null;
 		UriComponents uriComponents = null;
 		if (apiHostIpPort != null) {
@@ -196,9 +190,6 @@ public class ResidentServiceRestClient {
 			List<Object> queryParamValue, Class<?> responseType) throws ApisResourceAccessException {
 
 		String apiHostIpPort = environment.getProperty(apiName.name());
-		if (apiHostIpPort == null) {
-			throw new ApisResourceAccessException("API URL is not configured for " + apiName.name());
-		}
 		Object obj = null;
 		UriComponentsBuilder builder = null;
 		if (apiHostIpPort != null) {
@@ -350,9 +341,6 @@ public class ResidentServiceRestClient {
 				"ResidentServiceRestClient::deleteApi()::entry");
 		Object obj = null;
 		String apiHostIpPort = environment.getProperty(apiName.name());
-		if (apiHostIpPort == null) {
-			throw new ApisResourceAccessException("API URL is not configured for " + apiName.name());
-		}
 
 		UriComponentsBuilder builder = null;
 		UriComponents uriComponents = null;

@@ -512,9 +512,6 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 		try {
 			responseWrapper = residentServiceRestClient.getApi(ApiName.DYNAMIC_FIELD_BASED_ON_FIELD_NAME,
 					pathsegments, ResponseWrapper.class);
-			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from DYNAMIC_FIELD_BASED_ON_FIELD_NAME");
-			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -583,9 +580,6 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 		try {
 			responseWrapper = (ResponseWrapper<?>) residentServiceRestClient.getApi(ApiName.IMMEDIATE_CHILDREN_BY_LOCATION_CODE,
 					pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
-			if (responseWrapper == null) {
-				throw new ApisResourceAccessException("Empty response received from IMMEDIATE_CHILDREN_BY_LOCATION_CODE");
-			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
