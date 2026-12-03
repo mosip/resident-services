@@ -4,6 +4,7 @@ import io.mosip.kernel.core.exception.ServiceError;
 import io.mosip.kernel.core.http.ResponseWrapper;
 import io.mosip.resident.constant.ApiName;
 import io.mosip.resident.constant.OrderEnum;
+import io.mosip.resident.constant.ResidentErrorCode;
 import io.mosip.resident.dto.TemplateDto;
 import io.mosip.resident.dto.TemplateResponseDto;
 import io.mosip.resident.exception.ApisResourceAccessException;
@@ -30,10 +31,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
@@ -786,6 +790,104 @@ public class ProxyMasterDataServiceTest {
 		when(residentServiceRestClient.getApi((ApiName) any(), (Map) any(), any())).thenReturn(responseWrapper);
 		proxyMasterdataService.getAllDynamicFieldByName("gender");
 		verify(responseWrapper, atLeast(1)).getErrors();
+	}
+
+	// The REST client mock returns null when it is not stubbed.
+	private void assertInvalidApiResponse(ApiName apiName, Callable<?> call) throws Exception {
+		try {
+			call.call();
+			fail("Expected ResidentServiceCheckedException for " + apiName);
+		} catch (ResidentServiceCheckedException e) {
+			assertEquals(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(), e.getErrorCode());
+			assertTrue(e.getMessage().contains(apiName.name()));
+		}
+	}
+
+	@Test
+	public void testGetLocationHierarchyLevelByLangCodeNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.LOCATION_HIERARCHY_LEVEL_BY_LANGCODE_URL,
+				() -> proxyMasterdataService.getLocationHierarchyLevelByLangCode("eng"));
+	}
+
+	@Test
+	public void testGetImmediateChildrenByLocCodeAndLangCodeNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.IMMEDIATE_CHILDREN_BY_LOCATIONCODE_AND_LANGCODE_URL,
+				() -> proxyMasterdataService.getImmediateChildrenByLocCodeAndLangCode("10001", "eng"));
+	}
+
+	@Test
+	public void testGetLocationDetailsByLocCodeAndLangCodeNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.LOCATION_INFO_BY_LOCCODE_AND_LANGCODE_URL,
+				() -> proxyMasterdataService.getLocationDetailsByLocCodeAndLangCode("10001", "eng"));
+	}
+
+	@Test
+	public void testGetCoordinateSpecificRegistrationCentersNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.COORDINATE_SPECIFIC_REGISTRATION_CENTERS_URL,
+				() -> proxyMasterdataService.getCoordinateSpecificRegistrationCenters("eng", 77.5, 12.9, 2000));
+	}
+
+	@Test
+	public void testGetApplicantValidDocumentNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.APPLICANT_VALID_DOCUMENT_URL,
+				() -> proxyMasterdataService.getApplicantValidDocument("1234", List.of("eng")));
+	}
+
+	@Test
+	public void testGetRegistrationCentersByHierarchyLevelNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.REGISTRATION_CENTER_FOR_LOCATION_CODE_URL,
+				() -> proxyMasterdataService.getRegistrationCentersByHierarchyLevel("eng", (short) 5,
+						List.of("Bangalore")));
+	}
+
+	@Test
+	public void testGetRegistrationCenterByHierarchyLevelAndTextPaginatedNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.REGISTRATION_CENTER_BY_LOCATION_TYPE_AND_SEARCH_TEXT_PAGINATED_URL,
+				() -> proxyMasterdataService.getRegistrationCenterByHierarchyLevelAndTextPaginated("eng", (short) 5,
+						"Bangalore", 0, 10, OrderEnum.asc, "name"));
+	}
+
+	@Test
+	public void testGetRegistrationCenterWorkingDaysNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.WORKING_DAYS_BY_REGISTRATION_ID,
+				() -> proxyMasterdataService.getRegistrationCenterWorkingDays("10001", "eng"));
+	}
+
+	@Test
+	public void testGetLatestIdSchemaNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.LATEST_ID_SCHEMA_URL,
+				() -> proxyMasterdataService.getLatestIdSchema(0.1, "domain", "type"));
+	}
+
+	@Test
+	public void testGetAllTemplateBylangCodeAndTemplateTypeCodeNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.TEMPLATES_BY_LANGCODE_AND_TEMPLATETYPECODE_URL,
+				() -> proxyMasterdataService.getAllTemplateBylangCodeAndTemplateTypeCode("eng", "otp"));
+	}
+
+	@Test
+	public void testGetLocationHierarchyLevelsNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.LOCATION_HIERARCHY,
+				() -> proxyMasterdataService.getLocationHierarchyLevels("2020-01-01T00:00:00.000Z"));
+	}
+
+	@Test
+	public void testGetDocumentTypesByDocumentCategoryAndLangCodeNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.DOCUMENT_TYPE_BY_DOCUMENT_CATEGORY_AND_LANG_CODE,
+				() -> proxyMasterdataService.getDocumentTypesByDocumentCategoryAndLangCode("POI", "eng"));
+	}
+
+	@Test
+	public void testGetValidDocumentByLangCodeNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.VALID_DOCUMENT_BY_LANGCODE_URL,
+				() -> validDocumentByLangCode.getValidDocumentByLangCode("eng"));
+	}
+
+	@Test
+	public void testGetDynamicFieldBasedOnLangCodeAndFieldNameNullResponse() throws Exception {
+		assertInvalidApiResponse(ApiName.DYNAMIC_FIELD_BASED_ON_LANG_CODE_AND_FIELD_NAME,
+				() -> dynamicFieldBasedOnLangCodeAndFieldName.getDynamicFieldBasedOnLangCodeAndFieldName(fieldName,
+						"eng", withValue));
 	}
 
 }

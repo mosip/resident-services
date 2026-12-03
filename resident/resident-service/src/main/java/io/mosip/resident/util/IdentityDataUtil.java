@@ -69,6 +69,10 @@ public class IdentityDataUtil {
 
     public Tuple3<JSONObject, String, IdResponseDTO1> getIdentityDataFromIndividualID(String individualId) throws ApisResourceAccessException, IOException, ResidentServiceCheckedException {
         IdResponseDTO1 idResponseDto = retrieveIdRepoJsonIdResponseDto(individualId);
+        if (idResponseDto == null || idResponseDto.getResponse() == null) {
+            throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+                    ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.IDREPO_IDENTITY_URL);
+        }
         JSONObject idRepoJson = convertIdResponseIdentityObjectToJsonObject(idResponseDto.getResponse().getIdentity());
         String schemaJson = getSchemaJsonFromIdRepoJson(idRepoJson);
         return Tuples.of(idRepoJson, schemaJson, idResponseDto);

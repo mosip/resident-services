@@ -113,6 +113,9 @@ public class ResidentServiceRestClient {
 			}
 
 			if (StringUtils.isNotEmpty(queryParamName)) {
+				if (queryParamValue == null) {
+					throw new ApisResourceAccessException("Query parameter value is missing for " + queryParamName);
+				}
 
 				String[] queryParamNameArr = queryParamName.split(",");
 				String[] queryParamValueArr = queryParamValue.split(",");

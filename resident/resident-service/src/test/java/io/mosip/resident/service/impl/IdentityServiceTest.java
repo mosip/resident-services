@@ -769,4 +769,14 @@ public class IdentityServiceTest {
 		assertEquals(null, availableClaimUtility.getResidentIdaToken());
 	}
 
+	@Test
+	public void testGetClaimFromIdTokenWhenAuthUserDetailsNull() {
+		Authentication authentication = Mockito.mock(Authentication.class);
+		SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+		SecurityContextHolder.setContext(securityContext);
+		when(securityContext.getAuthentication()).thenReturn(authentication);
+		ReflectionTestUtils.setField(identityService, "authUserDetailsUtil", authUserDetailsUtil);
+		assertEquals("", identityService.getClaimFromIdToken("name"));
+	}
+
 }
