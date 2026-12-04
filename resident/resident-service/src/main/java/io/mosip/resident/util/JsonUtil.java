@@ -8,6 +8,7 @@ import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.Objects;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -64,6 +65,7 @@ public class JsonUtil {
 	@SuppressWarnings("unchecked")
 	public static JSONObject getJSONObject(JSONObject jsonObject, Object key) {
 		LinkedHashMap<Object, Object> identity = null;
+		Objects.requireNonNull(jsonObject, "jsonObject must not be null");
 		if (jsonObject.get(key) instanceof LinkedHashMap) {
 			identity = (LinkedHashMap<Object, Object>) jsonObject.get(key);
 		}
@@ -103,6 +105,7 @@ public class JsonUtil {
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T> T getJSONValue(JSONObject jsonObject, String key) {
+		Objects.requireNonNull(jsonObject, "jsonObject must not be null");
 		T value = (T) jsonObject.get(key);
 		return value;
 	}

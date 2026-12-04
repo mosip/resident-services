@@ -131,4 +131,27 @@ public class ProxyIdRepoServiceImplTest {
         verify(utility, never()).updateEntity(anyString(), anyString(), anyBoolean(), anyString(), any());
         verify(identityDataUtil, never()).sendNotification(anyString(), anyString(), any());
     }
+
+    @Test
+    public void discardDraftWhenApiReturnsNullThrowsInvalidApiResponse() throws Exception {
+        // Arrange
+        String eid = "EID-NULL";
+        ResidentTransactionEntity entity = new ResidentTransactionEntity();
+        entity.setAid("AID-NULL");
+        when(residentTransactionRepository.findById(eid)).thenReturn(Optional.of(entity));
+
+        when(residentServiceRestClient.deleteApi(eq(ApiName.IDREPO_IDENTITY_DISCARD_DRAFT),
+                anyList(), anyString(), anyString(), eq(IdResponseDTO.class))).thenReturn(null);
+
+        // Act / Assert
+        try {
+            service.discardDraft(eid);
+            fail("Expected ResidentServiceCheckedException");
+        } catch (ResidentServiceCheckedException ex) {
+            assertEquals(io.mosip.resident.constant.ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(), ex.getErrorCode());
+        }
+
+        verify(utility, never()).updateEntity(anyString(), anyString(), anyBoolean(), anyString(), any());
+        verify(identityDataUtil, never()).sendNotification(anyString(), anyString(), any());
+    }
 }

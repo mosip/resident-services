@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -30,6 +31,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import io.mosip.kernel.core.exception.ServiceError;
 import io.mosip.kernel.core.http.ResponseWrapper;
 import io.mosip.resident.constant.ApiName;
+import io.mosip.resident.constant.ResidentErrorCode;
 import io.mosip.resident.exception.ApisResourceAccessException;
 import io.mosip.resident.exception.ResidentServiceCheckedException;
 
@@ -337,5 +339,17 @@ public class PartnersByPartnerTypeTest {
 		// v1 contract exposes only "partners"; v2 pagination fields are not surfaced
 		assertTrue(response.containsKey("partners"));
 		assertEquals(1, response.size());
+	}
+
+	@Test
+	public void should_throwInvalidApiResponse_when_restClientReturnsNull() {
+		// The REST client mock returns null when it is not stubbed.
+		try {
+			partnersByPartnerType.getPartnersByPartnerType(Optional.of("Auth_Partner"), ApiName.PARTNER_API_URL);
+			fail("Expected ResidentServiceCheckedException");
+		} catch (ResidentServiceCheckedException e) {
+			assertEquals(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(), e.getErrorCode());
+			assertTrue(e.getMessage().contains(ApiName.PARTNER_API_URL.name()));
+		}
 	}
 }

@@ -176,4 +176,19 @@ public class ResidentUpdateServiceTest {
 
         residentUpdateService.createPacket(residentUpdateDto, idSchemaVersionStr, sessionUin, idResponseDto);
     }
+
+    @Test
+    public void testRidGenerationNullResponse() throws IOException, BaseCheckedException {
+        Mockito.when(restClientService.getApi(any(), any(), anyString(), anyString(),
+                any(Class.class))).thenReturn(null);
+
+        try {
+            residentUpdateService.createPacket(residentUpdateDto, idSchemaVersionStr, sessionUin, idResponseDto);
+            org.junit.Assert.fail("Expected BaseCheckedException");
+        } catch (BaseCheckedException e) {
+            org.junit.Assert.assertEquals(io.mosip.resident.constant.ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+                    e.getErrorCode());
+        }
+    }
+
 }

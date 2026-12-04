@@ -620,5 +620,22 @@ public class UtilitiesTest {
                 (Class<Object>) org.mockito.Mockito.any());
     }
 
+    @Test(expected = ApisResourceAccessException.class)
+    public void testGetUinByVidNullResponse() throws ApisResourceAccessException, IOException {
+        Mockito.when(residentServiceRestClient.getApi(any(), anyList(), anyString(), anyString(), any(Class.class))).thenReturn(null);
+        utilities.getUinByVid("6241572684701486");
+    }
+
+    @Test(expected = ApisResourceAccessException.class)
+    public void testGetRidByIndividualIdNullResponse() throws ApisResourceAccessException {
+        Mockito.when(residentServiceRestClient.getApi((ApiName) any(), any(), any())).thenReturn(null);
+        utilities.getRidByIndividualId("123");
+    }
+
+    @Test(expected = ResidentServiceCheckedException.class)
+    public void testGetRidStatusNullResponse() throws ApisResourceAccessException, IOException, ResidentServiceCheckedException {
+        Mockito.when(residentServiceRestClient.getApi((ApiName) any(), any(), any())).thenReturn(null);
+        utilities.getRidStatus("123");
+    }
 
 }

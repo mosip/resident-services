@@ -121,10 +121,13 @@ public class IdentityServiceImpl implements IdentityService {
 		return authTypeCode;
 	}
 
-	public String getClaimFromIdToken(String claim) {
-		AuthUserDetails authUserDetails= authUserDetailsUtil.getAuthUserDetails();
-		String idToken = authUserDetails.getIdToken();
-		return getClaimValueFromJwtToken(idToken, claim);
+	public String getClaimFromIdToken(String claim) throws ResidentServiceCheckedException {
+		AuthUserDetails authUserDetails = authUserDetailsUtil.getAuthUserDetails();
+		if (authUserDetails == null) {
+			logger.error("AuthUserDetails is not available in the security context");
+			throw new ResidentServiceCheckedException(ResidentErrorCode.UNAUTHORIZED);
+		}
+		return getClaimValueFromJwtToken(authUserDetails.getIdToken(), claim);
 	}
 
 	public String getClaimValueFromJwtToken(String jwtToken, String claim) {
