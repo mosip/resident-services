@@ -116,6 +116,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			responseWrapper = residentServiceRestClient.getApi(ApiName.LOCATION_HIERARCHY_LEVEL_BY_LANGCODE_URL,
 					pathsegments, ResponseWrapper.class);
 
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.LOCATION_HIERARCHY_LEVEL_BY_LANGCODE_URL);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -143,6 +147,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			responseWrapper = residentServiceRestClient.getApi(
 					ApiName.IMMEDIATE_CHILDREN_BY_LOCATIONCODE_AND_LANGCODE_URL, pathsegments, ResponseWrapper.class);
 
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.IMMEDIATE_CHILDREN_BY_LOCATIONCODE_AND_LANGCODE_URL);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -170,6 +178,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			responseWrapper = residentServiceRestClient.getApi(ApiName.LOCATION_INFO_BY_LOCCODE_AND_LANGCODE_URL,
 					pathsegments, ResponseWrapper.class);
 
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.LOCATION_INFO_BY_LOCCODE_AND_LANGCODE_URL);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -199,6 +211,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			responseWrapper = residentServiceRestClient.getApi(ApiName.COORDINATE_SPECIFIC_REGISTRATION_CENTERS_URL,
 					pathsegements, ResponseWrapper.class);
 
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.COORDINATE_SPECIFIC_REGISTRATION_CENTERS_URL);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -233,6 +249,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					ApiName.APPLICANT_VALID_DOCUMENT_URL, pathsegements, queryParamName, queryParamValue,
 					ResponseWrapper.class);
 
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.APPLICANT_VALID_DOCUMENT_URL);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -267,6 +287,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			responseWrapper = residentServiceRestClient.getApi(ApiName.REGISTRATION_CENTER_FOR_LOCATION_CODE_URL,
 					pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
 
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.REGISTRATION_CENTER_FOR_LOCATION_CODE_URL);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -312,6 +336,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 					ApiName.REGISTRATION_CENTER_BY_LOCATION_TYPE_AND_SEARCH_TEXT_PAGINATED_URL, pathsegements,
 					queryParamName, queryParamValue, ResponseWrapper.class);
 
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.REGISTRATION_CENTER_BY_LOCATION_TYPE_AND_SEARCH_TEXT_PAGINATED_URL);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -339,6 +367,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 			responseWrapper = residentServiceRestClient.getApi(ApiName.WORKING_DAYS_BY_REGISTRATION_ID, pathsegements,
 					ResponseWrapper.class);
 
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.WORKING_DAYS_BY_REGISTRATION_ID);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -375,6 +407,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 		try {
 			responseWrapper = (ResponseWrapper<?>) residentServiceRestClient.getApi(ApiName.LATEST_ID_SCHEMA_URL,
 					pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.LATEST_ID_SCHEMA_URL);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -401,6 +437,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 		try {
 			response = residentServiceRestClient.getApi(ApiName.TEMPLATES_BY_LANGCODE_AND_TEMPLATETYPECODE_URL,
 					pathsegments, ResponseWrapper.class);
+			if (response == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.TEMPLATES_BY_LANGCODE_AND_TEMPLATETYPECODE_URL);
+			}
 			if (response.getErrors() != null && !response.getErrors().isEmpty()) {
 				logger.error(response.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.TEMPLATE_EXCEPTION);
@@ -455,6 +495,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 		try {
 			responseWrapper = (ResponseWrapper<?>) residentServiceRestClient.getApi(ApiName.LOCATION_HIERARCHY,
 					pathsegements, queryParamName, queryParamValue, ResponseWrapper.class);
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.LOCATION_HIERARCHY);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
@@ -586,6 +630,10 @@ public class ProxyMasterdataServiceImpl implements ProxyMasterdataService {
 		pathsegments.put("langcode", langCode);
 		try {
 			responseWrapper=residentServiceRestClient.getApi(ApiName.DOCUMENT_TYPE_BY_DOCUMENT_CATEGORY_AND_LANG_CODE, pathsegments, ResponseWrapper.class);
+			if (responseWrapper == null) {
+				throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+						ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.DOCUMENT_TYPE_BY_DOCUMENT_CATEGORY_AND_LANG_CODE);
+			}
 			if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
 				logger.error(responseWrapper.getErrors().get(0).toString());
 				throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),

@@ -88,4 +88,14 @@ public class JsonUtilTest {
 		assertEquals("2323232323232323", readValue.get("identity").get("referenceIdentityNumber"));
 	}
 
+	@Test(expected = NullPointerException.class)
+	public void getJSONObjectNullJsonObjectTest() {
+		JsonUtil.getJSONObject(null, "identity");
+	}
+
+	@Test(expected = NullPointerException.class)
+	public void getJSONValueNullJsonObjectTest() {
+		JsonUtil.getJSONValue(null, "value");
+	}
+
 }

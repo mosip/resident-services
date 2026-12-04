@@ -23,6 +23,7 @@ import java.util.*;
 
 import static io.mosip.resident.service.impl.IdentityServiceTest.getAuthUserDetailsFromAuthentication;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -118,6 +119,17 @@ public class IdentityUtilTest {
         idResponseDTO1.setErrors(List.of(new ServiceError(ResidentErrorCode.API_RESOURCE_ACCESS_EXCEPTION.getErrorCode()
         , ResidentErrorCode.API_RESOURCE_ACCESS_EXCEPTION.getErrorMessage())));
         identityUtil.getIdentityAttributes("6", "personalized-card");
+    }
+
+    @Test
+    public void testGetIdentityAttributesNullIdentityResponse() throws ApisResourceAccessException, IOException {
+        when(cachedIdentityDataUtil.getCachedIdentityData(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(null);
+        try {
+            identityUtil.getIdentityAttributes("6", "personalized-card");
+            fail("Expected ResidentServiceCheckedException");
+        } catch (ResidentServiceCheckedException e) {
+            assertEquals(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(), e.getErrorCode());
+        }
     }
 
     @Test

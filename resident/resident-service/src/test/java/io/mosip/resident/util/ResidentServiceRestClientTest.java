@@ -335,4 +335,15 @@ public class ResidentServiceRestClientTest {
 				AutnTxnResponseDto.class, MediaType.APPLICATION_JSON);
 	}
 
+	@Test(expected = ApisResourceAccessException.class)
+	public void testGetApiQueryParamValueMissing() throws ApisResourceAccessException {
+		when(environment.getProperty(any(String.class))).thenReturn("https://int.mosip.io/");
+		List<String> list = new ArrayList<>();
+		list.add("individualIdType");
+		list.add("UIN");
+
+		residentServiceRestClient.getApi(ApiName.INTERNALAUTHTRANSACTIONS, list, "pageFetch,pageStart", null,
+				AutnTxnResponseDto.class);
+	}
+
 }

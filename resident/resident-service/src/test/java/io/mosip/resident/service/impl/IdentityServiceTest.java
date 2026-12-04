@@ -57,6 +57,7 @@ import io.mosip.kernel.openid.bridge.model.MosipUserDto;
 import io.mosip.resident.constant.ApiName;
 import io.mosip.resident.constant.IdType;
 import io.mosip.resident.constant.ResidentConstants;
+import io.mosip.resident.constant.ResidentErrorCode;
 import io.mosip.resident.dto.IdResponseDTO1;
 import io.mosip.resident.dto.IdentityDTO;
 import io.mosip.resident.dto.ResponseDTO1;
@@ -767,6 +768,21 @@ public class IdentityServiceTest {
 		when(securityContext.getAuthentication()).thenReturn(authentication);
 		when(authentication.getPrincipal()).thenReturn(null);
 		assertEquals(null, availableClaimUtility.getResidentIdaToken());
+	}
+
+	@Test(expected = ResidentServiceCheckedException.class)
+	public void testGetClaimFromIdTokenWhenAuthUserDetailsNull() throws ResidentServiceCheckedException {
+		Authentication authentication = Mockito.mock(Authentication.class);
+		SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+		SecurityContextHolder.setContext(securityContext);
+		when(securityContext.getAuthentication()).thenReturn(authentication);
+		ReflectionTestUtils.setField(identityService, "authUserDetailsUtil", authUserDetailsUtil);
+		try {
+			identityService.getClaimFromIdToken("name");
+		} catch (ResidentServiceCheckedException e) {
+			assertEquals(ResidentErrorCode.UNAUTHORIZED.getErrorCode(), e.getErrorCode());
+			throw e;
+		}
 	}
 
 }

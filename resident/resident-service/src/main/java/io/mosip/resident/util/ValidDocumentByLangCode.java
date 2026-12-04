@@ -42,6 +42,10 @@ public class ValidDocumentByLangCode {
             responseWrapper = residentServiceRestClient.getApi(ApiName.VALID_DOCUMENT_BY_LANGCODE_URL, pathsegments,
                     ResponseWrapper.class);
 
+            if (responseWrapper == null) {
+                throw new ResidentServiceCheckedException(ResidentErrorCode.INVALID_API_RESPONSE.getErrorCode(),
+                        ResidentErrorCode.INVALID_API_RESPONSE.getErrorMessage() + ApiName.VALID_DOCUMENT_BY_LANGCODE_URL);
+            }
             if (responseWrapper.getErrors() != null && !responseWrapper.getErrors().isEmpty()) {
                 logger.error(responseWrapper.getErrors().get(0).toString());
                 throw new ResidentServiceCheckedException(ResidentErrorCode.BAD_REQUEST.getErrorCode(),
