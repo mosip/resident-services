@@ -208,4 +208,9 @@ public interface ResidentTransactionRepository extends JpaRepository<ResidentTra
 	// Service history methods end---
 
 	ResidentTransactionEntity findTopByAidOrderByCrDtimesDesc(String rid);
+
+	/**
+	 * Tells whether the event exists and belongs to the given token.
+	 */
+	boolean existsByEventIdAndTokenId(String eventId, String tokenId);
 }

@@ -522,13 +522,20 @@ public class ResidentController {
 		InputStreamResource resource = null;
 		Tuple2<byte[], IdType> pdfBytesAndCardType;
 		try {
-			validator.validateEventId(eventId);
+			validator.validateEventIdAndOwner(eventId);
 			logger.debug(String.format("ResidentController::Requesting download digital card for event id: %s", eventId));
 			pdfBytesAndCardType = residentService.downloadCard(eventId);
 			resource = new InputStreamResource(new ByteArrayInputStream(pdfBytesAndCardType.getT1()));
 			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.RID_DIGITAL_CARD_REQ_SUCCESS, eventId));
 		} catch (CardNotReadyException | ResidentServiceException | EventIdNotPresentException
 				| InvalidRequestTypeCodeException | InvalidInputException e) {
+			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.RID_DIGITAL_CARD_REQ_FAILURE, eventId));
+			logger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.APPLICATIONID.toString(),
+					LoggerFileConstant.APPLICATIONID.toString(), ExceptionUtils.getStackTrace(e));
+			throw new ResidentServiceException(e.getErrorCode(), e.getErrorText(), e,
+					Map.of(ResidentConstants.HTTP_STATUS_CODE, HttpStatus.BAD_REQUEST, ResidentConstants.REQ_RES_ID,
+							downloadCardEventidId));
+		} catch (ResidentServiceCheckedException e) {
 			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.RID_DIGITAL_CARD_REQ_FAILURE, eventId));
 			logger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.APPLICATIONID.toString(),
 					LoggerFileConstant.APPLICATIONID.toString(), ExceptionUtils.getStackTrace(e));

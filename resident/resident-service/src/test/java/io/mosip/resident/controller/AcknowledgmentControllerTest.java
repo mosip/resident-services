@@ -119,7 +119,7 @@ public class AcknowledgmentControllerTest {
     @Test(expected = ResidentServiceException.class)
     public void testGetAcknowledgementFailureResidentServiceException() throws ResidentServiceCheckedException, IOException {
         doThrow(new ResidentServiceException("error", "Error message")).
-                when(requestValidator).validateEventIdLanguageCode(any(), any());
+                when(requestValidator).validateLanguageCode(any());
         ReflectionTestUtils.setField(acknowledgementController, "ackDownloadId", "ack.id");
         ResponseEntity<Object> response = acknowledgementController.getAcknowledgement("bf42d76e-b02e-48c8-a17a-6bb842d85ea9", "eng", 0, LOCALE_EN_US);
         assertEquals(response.getStatusCode(), responseEntity.getStatusCode());
@@ -128,10 +128,32 @@ public class AcknowledgmentControllerTest {
     @Test(expected = ResidentServiceException.class)
     public void testGetAcknowledgementFailureInvalidInputException() throws ResidentServiceCheckedException, IOException {
         doThrow(new InvalidInputException()).
-                when(requestValidator).validateEventIdLanguageCode(any(), any());
+                when(requestValidator).validateLanguageCode(any());
         ReflectionTestUtils.setField(acknowledgementController, "ackDownloadId", "ack.id");
         ResponseEntity<Object> response = acknowledgementController.getAcknowledgement("bf42d76e-b02e-48c8-a17a-6bb842d85ea9", "eng", 0, LOCALE_EN_US);
         assertEquals(response.getStatusCode(), responseEntity.getStatusCode());
     }
 
+    @Test
+    public void acknowledgementIsRejectedForAnotherResidentsEvent() throws Exception {
+        ReflectionTestUtils.setField(acknowledgementController, "ackDownloadId", "ack.id");
+        Mockito.doThrow(new io.mosip.resident.exception.ResidentServiceCheckedException(io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION))
+                .when(requestValidator).validateEventIdAndOwner("1234567890123456");
+        ResidentServiceException e = org.junit.Assert.assertThrows(ResidentServiceException.class,
+                () -> acknowledgementController.getAcknowledgement("1234567890123456", "eng", 0, LOCALE_EN_US));
+        assertEquals(io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION.getErrorCode(), e.getErrorCode());
+        assertEquals(org.springframework.http.HttpStatus.BAD_REQUEST, e.getMetadata().get(io.mosip.resident.constant.ResidentConstants.HTTP_STATUS_CODE));
+        assertEquals("ack.id", e.getMetadata().get(io.mosip.resident.constant.ResidentConstants.REQ_RES_ID));
+        Mockito.verify(auditUtil).setAuditRequestDto(io.mosip.resident.util.AuditEnum.GET_ACKNOWLEDGEMENT_DOWNLOAD_URL_FAILURE);
+        Mockito.verify(acknowledgementService, Mockito.never()).getAcknowledgementPDF(Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.any());
+    }
+
+    @Test
+    public void badLanguageCodeAfterTheOwnershipCheckStillGets400() throws Exception {
+        ReflectionTestUtils.setField(acknowledgementController, "ackDownloadId", "ack.id");
+        doThrow(new InvalidInputException("languageCode")).when(requestValidator).validateLanguageCode("xxx");
+        ResidentServiceException e = org.junit.Assert.assertThrows(ResidentServiceException.class,
+                () -> acknowledgementController.getAcknowledgement("1234567890123456", "xxx", 0, LOCALE_EN_US));
+        assertEquals(org.springframework.http.HttpStatus.BAD_REQUEST, e.getMetadata().get(io.mosip.resident.constant.ResidentConstants.HTTP_STATUS_CODE));
+    }
 }
