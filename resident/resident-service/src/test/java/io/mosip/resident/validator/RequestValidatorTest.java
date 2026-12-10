@@ -3290,4 +3290,69 @@ public class RequestValidatorTest {
         requestValidator.validateVidCreateV2Request(requestDto,
                 false, "123");
     }
+
+    @Test
+    public void blankEventIdGetsTheMissingInputError() throws Exception {
+        for (String blank : new String[] {null, "", "  "}) {
+            try {
+                requestValidator.validateEventIdAndOwner(blank);
+                fail("expected an error");
+            } catch (ResidentServiceException e) {
+                assertEquals(ResidentErrorCode.MISSING_INPUT_PARAMETER.getErrorCode(), e.getErrorCode());
+            }
+        }
+        verify(residentTransactionRepository, org.mockito.Mockito.never()).existsByEventIdAndTokenId(org.mockito.Mockito.any(), org.mockito.Mockito.any());
+    }
+
+    @Test
+    public void badlyFormedEventIdGetsTheInvalidInputError() throws Exception {
+        org.junit.Assert.assertThrows(InvalidInputException.class,
+                () -> requestValidator.validateEventIdAndOwner("$@kk$"));
+        verify(residentTransactionRepository, org.mockito.Mockito.never()).existsByEventIdAndTokenId(org.mockito.Mockito.any(), org.mockito.Mockito.any());
+    }
+
+    @Test
+    public void eventOwnerPassesTheOwnershipCheck() throws Exception {
+        when(availableClaimUtility.getResidentIdaToken()).thenReturn("tokenA");
+        when(residentTransactionRepository.existsByEventIdAndTokenId("1234567890123456", "tokenA")).thenReturn(true);
+        requestValidator.validateEventIdAndOwner("1234567890123456");
+        verify(residentTransactionRepository).existsByEventIdAndTokenId("1234567890123456", "tokenA");
+        verify(residentTransactionRepository, org.mockito.Mockito.never()).findById("1234567890123456");
+    }
+
+    @Test(expected = ResidentServiceCheckedException.class)
+    public void eventOfAnotherResidentIsRejected() throws Exception {
+        when(availableClaimUtility.getResidentIdaToken()).thenReturn("tokenA");
+        when(residentTransactionRepository.existsByEventIdAndTokenId("1234567890123456", "tokenA")).thenReturn(false);
+        requestValidator.validateEventIdAndOwner("1234567890123456");
+    }
+
+    @Test(expected = ResidentServiceCheckedException.class)
+    public void unknownEventIsRejected() throws Exception {
+        when(availableClaimUtility.getResidentIdaToken()).thenReturn("tokenA");
+        when(residentTransactionRepository.existsByEventIdAndTokenId("1234567890123456", "tokenA")).thenReturn(false);
+        requestValidator.validateEventIdAndOwner("1234567890123456");
+    }
+
+    @Test(expected = ResidentServiceException.class)
+    public void sessionLookupFailureFailsTheOwnershipCheck() throws Exception {
+        when(availableClaimUtility.getResidentIdaToken()).thenThrow(new ApisResourceAccessException());
+        requestValidator.validateEventIdAndOwner("1234567890123456");
+    }
+
+    @Test
+    public void tokenLookupErrorIsPassedOn() throws Exception {
+        when(availableClaimUtility.getResidentIdaToken())
+                .thenThrow(new ResidentServiceCheckedException("RES-SER-000", "vid lookup failed"));
+        org.junit.Assert.assertThrows(ResidentServiceCheckedException.class,
+                () -> requestValidator.validateEventIdAndOwner("1234567890123456"));
+        verify(residentTransactionRepository, org.mockito.Mockito.never()).existsByEventIdAndTokenId(org.mockito.Mockito.any(), org.mockito.Mockito.any());
+    }
+
+    @Test
+    public void missingSessionTokenIsRejected() throws Exception {
+        org.junit.Assert.assertThrows(ResidentServiceCheckedException.class,
+                () -> requestValidator.validateEventIdAndOwner("1234567890123456"));
+        verify(residentTransactionRepository, org.mockito.Mockito.never()).existsByEventIdAndTokenId(org.mockito.Mockito.any(), org.mockito.Mockito.any());
+    }
 }

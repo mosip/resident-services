@@ -74,8 +74,15 @@ public class AcknowledgementController {
         InputStreamResource resource = null;
         RequestType requestType;
         try {
-        	requestValidator.validateEventIdLanguageCode(eventId, languageCode);
+        	requestValidator.validateEventIdAndOwner(eventId);
+        	requestValidator.validateLanguageCode(languageCode);
         } catch (ResidentServiceException | InvalidInputException e) {
+			auditUtil.setAuditRequestDto(AuditEnum.GET_ACKNOWLEDGEMENT_DOWNLOAD_URL_FAILURE);
+			throw new ResidentServiceException(e.getErrorCode(), e.getErrorText(), e,
+					Map.of(ResidentConstants.HTTP_STATUS_CODE, HttpStatus.BAD_REQUEST, ResidentConstants.REQ_RES_ID,
+							ackDownloadId));
+		} catch (ResidentServiceCheckedException e) {
+			auditUtil.setAuditRequestDto(AuditEnum.GET_ACKNOWLEDGEMENT_DOWNLOAD_URL_FAILURE);
 			throw new ResidentServiceException(e.getErrorCode(), e.getErrorText(), e,
 					Map.of(ResidentConstants.HTTP_STATUS_CODE, HttpStatus.BAD_REQUEST, ResidentConstants.REQ_RES_ID,
 							ackDownloadId));
