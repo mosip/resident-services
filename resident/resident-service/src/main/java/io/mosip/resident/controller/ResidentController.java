@@ -536,6 +536,9 @@ public class ResidentController {
 					Map.of(ResidentConstants.HTTP_STATUS_CODE, HttpStatus.BAD_REQUEST, ResidentConstants.REQ_RES_ID,
 							downloadCardEventidId));
 		} catch (ResidentServiceCheckedException e) {
+			// This is a PDF download API: every error, including RES-SER-511 (event ID not owned by the
+			// logged-in resident or not found), must be returned with HTTP 400. With HTTP 200 the client
+			// treats the JSON error body as the PDF and saves a broken file.
 			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.RID_DIGITAL_CARD_REQ_FAILURE, eventId));
 			logger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.APPLICATIONID.toString(),
 					LoggerFileConstant.APPLICATIONID.toString(), ExceptionUtils.getStackTrace(e));

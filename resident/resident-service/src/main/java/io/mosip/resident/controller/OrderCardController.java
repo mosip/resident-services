@@ -151,6 +151,10 @@ public class OrderCardController {
 		try {
 			requestValidator.validateEventIdAndOwner(eventId);
 		} catch (ResidentServiceException | InvalidInputException e) {
+			// This endpoint is reached by browser redirect from the payment gateway, not called by the UI as a
+			// JSON API. A request that cannot be processed is answered with HTTP 400, the same as the existing
+			// "Invalid redirect URL" response. This covers a missing or invalid event ID and RES-SER-511
+			// (event ID not owned by the logged-in resident or not found).
 			auditUtil.setAuditRequestDto(AuditEnum.SEND_PHYSICAL_CARD_EXCEPTION);
 			throw new ResidentServiceException(e.getErrorCode(), e.getErrorText(), e,
 					Map.of(ResidentConstants.HTTP_STATUS_CODE, HttpStatus.BAD_REQUEST));
