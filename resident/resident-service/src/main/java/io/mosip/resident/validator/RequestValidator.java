@@ -1450,6 +1450,27 @@ public class RequestValidator {
 		}
 	}
 
+	/**
+	 * Checks the event ID format and that the event belongs to the logged-in resident.
+	 * Throws EID_NOT_BELONG_TO_SESSION if the event is unknown or not theirs.
+	 */
+	public void validateEventIdAndOwner(String eventId) throws ResidentServiceCheckedException {
+		validateEventId(eventId);
+		String sessionToken;
+		try {
+			sessionToken = availableClaimUtility.getResidentIdaToken();
+		} catch (ApisResourceAccessException e) {
+			throw new ResidentServiceException(ResidentErrorCode.API_RESOURCE_ACCESS_EXCEPTION.getErrorCode(),
+					ResidentErrorCode.API_RESOURCE_ACCESS_EXCEPTION.getErrorMessage(), e);
+		}
+		if (sessionToken == null || !residentTransactionRepository.existsByEventIdAndTokenId(eventId, sessionToken)) {
+			throw new ResidentServiceCheckedException(ResidentErrorCode.EID_NOT_BELONG_TO_SESSION);
+		}
+	}
+
+	/**
+	 * Old ownership check for POST /grievance/ticket only. For new APIs use validateEventIdAndOwner().
+	 */
 	private void validateEventIdBelongToSameSession(String eventId) throws ResidentServiceCheckedException, ApisResourceAccessException {
 		Optional<ResidentTransactionEntity> residentTransactionEntity = residentTransactionRepository.findById(eventId);
 		if(residentTransactionEntity.isPresent()){

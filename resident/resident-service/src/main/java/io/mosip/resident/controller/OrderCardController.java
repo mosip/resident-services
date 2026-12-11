@@ -31,11 +31,14 @@ import io.mosip.resident.dto.RequestWrapper;
 import io.mosip.resident.dto.ResidentCredentialRequestDto;
 import io.mosip.resident.dto.ResidentCredentialResponseDto;
 import io.mosip.resident.exception.ApisResourceAccessException;
+import io.mosip.resident.exception.InvalidInputException;
 import io.mosip.resident.exception.ResidentServiceCheckedException;
+import io.mosip.resident.exception.ResidentServiceException;
 import io.mosip.resident.service.OrderCardService;
 import io.mosip.resident.service.impl.IdentityServiceImpl;
 import io.mosip.resident.util.AuditUtil;
 import io.mosip.resident.util.AuditEnum;
+import io.mosip.resident.validator.RequestValidator;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -68,6 +71,9 @@ public class OrderCardController {
 
 	@Autowired
 	private AvailableClaimUtility availableClaimUtility;
+
+	@Autowired
+	private RequestValidator requestValidator;
 
 	/**
 	 * Send a physical card.
@@ -142,6 +148,21 @@ public class OrderCardController {
 			throws ResidentServiceCheckedException, ApisResourceAccessException {
 		logger.debug("OrderCardController::physicalCardOrderRedirect()::entry");
 		String individualId = availableClaimUtility.getResidentIndvidualIdFromSession();
+		try {
+			requestValidator.validateEventIdAndOwner(eventId);
+		} catch (ResidentServiceException | InvalidInputException e) {
+			// This endpoint is reached by browser redirect from the payment gateway, not called by the UI as a
+			// JSON API. A request that cannot be processed is answered with HTTP 400, the same as the existing
+			// "Invalid redirect URL" response. This covers a missing or invalid event ID and RES-SER-511
+			// (event ID not owned by the logged-in resident or not found).
+			auditUtil.setAuditRequestDto(AuditEnum.SEND_PHYSICAL_CARD_EXCEPTION);
+			throw new ResidentServiceException(e.getErrorCode(), e.getErrorText(), e,
+					Map.of(ResidentConstants.HTTP_STATUS_CODE, HttpStatus.BAD_REQUEST));
+		} catch (ResidentServiceCheckedException e) {
+			auditUtil.setAuditRequestDto(AuditEnum.SEND_PHYSICAL_CARD_EXCEPTION);
+			throw new ResidentServiceException(e.getErrorCode(), e.getErrorText(), e,
+					Map.of(ResidentConstants.HTTP_STATUS_CODE, HttpStatus.BAD_REQUEST));
+		}
 		String response = orderCardService.physicalCardOrder(redirectUrl, paymentTransactionId, eventId,
 				residentFullAddress,individualId,errorCode,errorMessage);
 		logger.debug("OrderCardController::physicalCardOrderRedirect()::exit");

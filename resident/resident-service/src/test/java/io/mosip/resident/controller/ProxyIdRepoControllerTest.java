@@ -142,4 +142,15 @@ public class ProxyIdRepoControllerTest {
 				.discardPendingDraft("123");
 		assertNotNull(responseWrapper);
 	}
+
+    @Test
+    public void discardPendingDraftIsRejectedForAnotherResidentsEvent() throws Exception {
+        Mockito.doThrow(new io.mosip.resident.exception.ResidentServiceCheckedException(io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION))
+                .when(requestValidator).validateEventIdAndOwner("1234567890123456");
+        ResponseEntity<Object> response = controller.discardPendingDraft("1234567890123456");
+        assertEquals(org.springframework.http.HttpStatus.OK, response.getStatusCode());
+        assertEquals(ResidentErrorCode.EID_NOT_BELONG_TO_SESSION.getErrorCode(),
+                ((ResponseWrapper<?>) response.getBody()).getErrors().get(0).getErrorCode());
+        Mockito.verify(service, Mockito.never()).discardDraft(Mockito.any());
+    }
 }
