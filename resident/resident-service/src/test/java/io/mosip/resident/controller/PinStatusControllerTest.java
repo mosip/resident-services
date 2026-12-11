@@ -80,4 +80,24 @@ public class PinStatusControllerTest {
 				.thenThrow(new ResidentServiceCheckedException());
 		pinStatusController.unPinStatus("eventId");
 	}
+
+    @Test
+    public void pinStatusIsRejectedForAnotherResidentsEvent() throws Exception {
+        Mockito.when(env.getProperty(Mockito.anyString())).thenReturn("property");
+        Mockito.doThrow(new io.mosip.resident.exception.ResidentServiceCheckedException(io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION))
+                .when(requestValidator).validateEventIdAndOwner("1234567890123456");
+        org.junit.Assert.assertThrows(io.mosip.resident.exception.ResidentServiceCheckedException.class,
+                () -> pinStatusController.pinStatus("1234567890123456"));
+        Mockito.verify(pinUnpinStatusService, Mockito.never()).pinStatus(Mockito.anyString(), Mockito.anyBoolean());
+    }
+
+    @Test
+    public void unPinStatusIsRejectedForAnotherResidentsEvent() throws Exception {
+        Mockito.when(env.getProperty(Mockito.anyString())).thenReturn("property");
+        Mockito.doThrow(new io.mosip.resident.exception.ResidentServiceCheckedException(io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION))
+                .when(requestValidator).validateEventIdAndOwner("1234567890123456");
+        org.junit.Assert.assertThrows(io.mosip.resident.exception.ResidentServiceCheckedException.class,
+                () -> pinStatusController.unPinStatus("1234567890123456"));
+        Mockito.verify(pinUnpinStatusService, Mockito.never()).pinStatus(Mockito.anyString(), Mockito.anyBoolean());
+    }
 }

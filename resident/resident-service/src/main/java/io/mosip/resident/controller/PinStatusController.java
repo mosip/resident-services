@@ -55,7 +55,7 @@ public class PinStatusController {
     	logger.debug("PinStatusController::pinStatus()::entry");
 		ResponseWrapper<ResponseDTO> response = new ResponseWrapper<>();
 		try {
-			requestValidator.validateEventId(eventId);
+			requestValidator.validateEventIdAndOwner(eventId);
 			response = pinUnpinStatusService.pinStatus(eventId, true);
 			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.PIN_STATUS_SUCCESS, eventId));
 		} catch (InvalidInputException | ResidentServiceCheckedException e) {
@@ -77,7 +77,7 @@ public class PinStatusController {
     	logger.debug("PinStatusController::unPinStatus()::entry");
 		ResponseWrapper<ResponseDTO> response = new ResponseWrapper<>();
 		try {
-			requestValidator.validateEventId(eventId);
+			requestValidator.validateEventIdAndOwner(eventId);
 			response = pinUnpinStatusService.pinStatus(eventId, false);
 			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.UN_PIN_STATUS_SUCCESS, eventId));
 		} catch (InvalidInputException | ResidentServiceCheckedException e) {

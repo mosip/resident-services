@@ -522,13 +522,23 @@ public class ResidentController {
 		InputStreamResource resource = null;
 		Tuple2<byte[], IdType> pdfBytesAndCardType;
 		try {
-			validator.validateEventId(eventId);
+			validator.validateEventIdAndOwner(eventId);
 			logger.debug(String.format("ResidentController::Requesting download digital card for event id: %s", eventId));
 			pdfBytesAndCardType = residentService.downloadCard(eventId);
 			resource = new InputStreamResource(new ByteArrayInputStream(pdfBytesAndCardType.getT1()));
 			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.RID_DIGITAL_CARD_REQ_SUCCESS, eventId));
 		} catch (CardNotReadyException | ResidentServiceException | EventIdNotPresentException
 				| InvalidRequestTypeCodeException | InvalidInputException e) {
+			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.RID_DIGITAL_CARD_REQ_FAILURE, eventId));
+			logger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.APPLICATIONID.toString(),
+					LoggerFileConstant.APPLICATIONID.toString(), ExceptionUtils.getStackTrace(e));
+			throw new ResidentServiceException(e.getErrorCode(), e.getErrorText(), e,
+					Map.of(ResidentConstants.HTTP_STATUS_CODE, HttpStatus.BAD_REQUEST, ResidentConstants.REQ_RES_ID,
+							downloadCardEventidId));
+		} catch (ResidentServiceCheckedException e) {
+			// This is a PDF download API: every error, including RES-SER-511 (event ID not owned by the
+			// logged-in resident or not found), must be returned with HTTP 400. With HTTP 200 the client
+			// treats the JSON error body as the PDF and saves a broken file.
 			audit.setAuditRequestDto(AuditEnum.getAuditEventWithValue(AuditEnum.RID_DIGITAL_CARD_REQ_FAILURE, eventId));
 			logger.error(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.APPLICATIONID.toString(),
 					LoggerFileConstant.APPLICATIONID.toString(), ExceptionUtils.getStackTrace(e));
