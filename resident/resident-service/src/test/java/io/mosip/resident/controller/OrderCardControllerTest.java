@@ -60,6 +60,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class OrderCardControllerTest {
 
     @MockBean
+    private io.mosip.resident.validator.RequestValidator requestValidator;
+
+    @MockBean
     private ProxyIdRepoService proxyIdRepoService;
 
     @InjectMocks
@@ -196,4 +199,46 @@ public class OrderCardControllerTest {
                 "/physical-card/order-redirect?redirectUrl=aHR0cHM6Ly93d3cubWFkZWludGV4dC5jb20v&paymentTransactionId=12345dsvdvds&eventId=123456&residentFullAddress=fgfhfghgf")).andExpect(status().isBadRequest());
     }
 
+    @Test
+    public void orderRedirectIsRejectedForAnotherResidentsEvent() throws Exception {
+        Mockito.doThrow(new io.mosip.resident.exception.ResidentServiceCheckedException(io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION))
+                .when(requestValidator).validateEventIdAndOwner("1234567890123456");
+        assertOrderRedirectRejected("1234567890123456", io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION.getErrorCode());
+    }
+
+    @Test
+    public void orderRedirectWithBadlyFormedEventIdGets400() throws Exception {
+        Mockito.doThrow(new io.mosip.resident.exception.InvalidInputException("eventId"))
+                .when(requestValidator).validateEventIdAndOwner("$@kk$");
+        assertOrderRedirectRejected("$@kk$",
+                io.mosip.resident.constant.ResidentErrorCode.INVALID_INPUT.getErrorCode());
+    }
+
+    @Test
+    public void orderRedirectWithMissingEventIdGets400() throws Exception {
+        Mockito.doThrow(new io.mosip.resident.exception.ResidentServiceException(
+                io.mosip.resident.constant.ResidentErrorCode.MISSING_INPUT_PARAMETER, "eventId"))
+                .when(requestValidator).validateEventIdAndOwner(null);
+        assertOrderRedirectRejected(null,
+                io.mosip.resident.constant.ResidentErrorCode.MISSING_INPUT_PARAMETER.getErrorCode());
+    }
+
+    @Test
+    public void orderRedirectForOwnEventRedirects() throws Exception {
+        Mockito.when(environment.getProperty(Mockito.anyString())).thenReturn("https://resident.dev2.mosip.net/");
+        Mockito.when(orderCardService.physicalCardOrder(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+                Mockito.any(), Mockito.any(), Mockito.any())).thenReturn("https://resident.dev2.mosip.net/");
+        mockMvc.perform(MockMvcRequestBuilders.get("/physical-card/order-redirect?eventId=1234567890123456"))
+                .andExpect(status().isFound());
+    }
+
+    private void assertOrderRedirectRejected(String eventId, String errorCode) throws Exception {
+        io.mosip.resident.exception.ResidentServiceException e = org.junit.Assert.assertThrows(io.mosip.resident.exception.ResidentServiceException.class,
+                () -> orderCardController.physicalCardOrderRedirect(null, null, eventId, null, null, null));
+        org.junit.Assert.assertEquals(errorCode, e.getErrorCode());
+        org.junit.Assert.assertEquals(org.springframework.http.HttpStatus.BAD_REQUEST, e.getMetadata().get(io.mosip.resident.constant.ResidentConstants.HTTP_STATUS_CODE));
+        Mockito.verify(auditUtil).setAuditRequestDto(io.mosip.resident.util.AuditEnum.SEND_PHYSICAL_CARD_EXCEPTION);
+        Mockito.verify(orderCardService, Mockito.never()).physicalCardOrder(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(),
+                Mockito.any(), Mockito.any(), Mockito.any());
+    }
 }
