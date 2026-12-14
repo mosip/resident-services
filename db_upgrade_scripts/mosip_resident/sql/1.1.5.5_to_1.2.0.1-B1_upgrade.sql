@@ -1,9 +1,9 @@
+-- The database and schema are owned by the user that runs the upgrade (SU_USER), not a fixed 'postgres' role,
+-- and use the default tablespace, so the upgrade also works with an admin user that is not a superuser.
 CREATE DATABASE mosip_resident
 	ENCODING = 'UTF8'
 	LC_COLLATE = 'en_US.UTF-8'
 	LC_CTYPE = 'en_US.UTF-8'
-	TABLESPACE = pg_default
-	OWNER = postgres
 	TEMPLATE  = template0;
 
 COMMENT ON DATABASE mosip_resident IS 'Resident service database stores all the data related to transactions done in resident services';
@@ -12,7 +12,7 @@ COMMENT ON DATABASE mosip_resident IS 'Resident service database stores all the 
 
 DROP SCHEMA IF EXISTS resident CASCADE;
 CREATE SCHEMA resident;
-ALTER SCHEMA resident OWNER TO postgres;
+ALTER SCHEMA resident OWNER TO CURRENT_USER;
 ALTER DATABASE mosip_resident SET search_path TO resident,pg_catalog,public;
 
 CREATE ROLE residentuser WITH
