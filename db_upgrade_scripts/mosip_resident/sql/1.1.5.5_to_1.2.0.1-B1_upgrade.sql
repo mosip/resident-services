@@ -15,10 +15,13 @@ CREATE SCHEMA resident;
 ALTER SCHEMA resident OWNER TO postgres;
 ALTER DATABASE mosip_resident SET search_path TO resident,pg_catalog,public;
 
+-- Don't echo this statement on error: it would print the password to the job log.
+\set ECHO none
 CREATE ROLE residentuser WITH
 	INHERIT
 	LOGIN
 	PASSWORD :dbuserpwd;
+\set ECHO errors
 
 GRANT CONNECT
    ON DATABASE mosip_resident
