@@ -148,7 +148,7 @@ public class ProxyIdRepoController {
 		responseWrapper.setId(environment.getProperty(ResidentConstants.DISCARD_DRAFT_ID));
 		responseWrapper.setVersion(environment.getProperty(ResidentConstants.DISCARD_DRAFT_VERSION));
 		try {
-			requestValidator.validateEventId(eid);
+			requestValidator.validateEventIdAndOwner(eid);
 			auditUtil.setAuditRequestDto(DISCARD_DRAFT_SUCCESS);
 			logger.debug("ProxyIdRepoController::discardPendingDraft()::exit");
 			responseWrapper.setResponse(proxySerivce

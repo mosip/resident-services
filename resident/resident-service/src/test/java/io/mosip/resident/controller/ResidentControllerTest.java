@@ -576,7 +576,7 @@ public class ResidentControllerTest {
 	@WithUserDetails("reg-admin")
 	public void testDownloadCardIndividualIdInvalidInputException() throws Exception {
 		ReflectionTestUtils.setField(residentController, "downloadCardEventidId", "id");
-		doThrow(new InvalidInputException()).when(validator).validateEventId(any());
+		doThrow(new InvalidInputException()).when(validator).validateEventIdAndOwner(any());
 		residentController.downloadCard("9876543210", 0, LOCALE_EN_US);
 	}
 
@@ -742,4 +742,19 @@ public class ResidentControllerTest {
 		Mockito.when(residentService.getAidStatus(Mockito.any(), Mockito.anyBoolean())).thenThrow(new ResidentServiceCheckedException("res-ser", "error"));
 		residentController.checkAidStatus(reqDto);
 	}
+
+    @Test
+    public void downloadCardIsRejectedForAnotherResidentsEvent() throws Exception {
+        org.springframework.test.util.ReflectionTestUtils.setField(residentController, "downloadCardEventidId", "download.id");
+        Mockito.doThrow(new io.mosip.resident.exception.ResidentServiceCheckedException(io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION))
+                .when(validator).validateEventIdAndOwner("1234567890123456");
+        io.mosip.resident.exception.ResidentServiceException e = org.junit.Assert.assertThrows(io.mosip.resident.exception.ResidentServiceException.class,
+                () -> residentController.downloadCard("1234567890123456", 0, LOCALE_EN_US));
+        org.junit.Assert.assertEquals(io.mosip.resident.constant.ResidentErrorCode.EID_NOT_BELONG_TO_SESSION.getErrorCode(), e.getErrorCode());
+        org.junit.Assert.assertEquals(org.springframework.http.HttpStatus.BAD_REQUEST, e.getMetadata().get(io.mosip.resident.constant.ResidentConstants.HTTP_STATUS_CODE));
+        org.junit.Assert.assertEquals("download.id", e.getMetadata().get(io.mosip.resident.constant.ResidentConstants.REQ_RES_ID));
+        Mockito.verify(audit).setAuditRequestDto(io.mosip.resident.util.AuditEnum.getAuditEventWithValue(
+                io.mosip.resident.util.AuditEnum.RID_DIGITAL_CARD_REQ_FAILURE, "1234567890123456"));
+        Mockito.verify(residentService, Mockito.never()).downloadCard(Mockito.anyString());
+    }
 }
