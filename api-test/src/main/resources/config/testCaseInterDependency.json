@@ -1094,14 +1094,16 @@
     "TC_Resident_GetPartnerbyPartnerType_05": ["Dependent_ESignet_GenerateToken_02"],
     "TC_Resident_DownloadUinCardByEventId_04": ["Dependent_ESignet_GenerateToken_02"],
     "TC_Resident_UpdateUINNew_02": ["Dependent_ESignet_GenerateToken_02"],
-    "TC_Resident_DownloadUinCardByEventId_06": [
+    "TC_Resident_DownloadUinCardByEventId_06": ["TC_Resident_GetCardUsingVID_01"],
+    "TC_Resident_DownloadUinCardByEventId_07": [
         "Dependent_ESignet_GenerateToken_02",
         "TC_Resident_GetCardUsingVID_01"
     ],
-    "TC_Resident_DownloadUinCardByEventId_07": [
+    "TC_Resident_DownloadUinCardByEventId_08": [
         "Dependent_ESignet_GenerateToken_01",
         "TC_Resident_GetCardUsingVID_05"
     ],
+
     "TC_Resident_UpdateUINNew_01": ["Dependent_ESignet_GenerateToken_01"],
     "TC_Resident_UpdateUINNew_04": [
         "Dependent_Idrepo_AddIdentity_15",
@@ -1390,9 +1392,19 @@
     "TC_Resident_AuthLock_23": ["Dependent_Idrepo_AddIdentity_01"],
     "TC_Resident_GrievanceTicket_14": [
         "Dependent_Idrepo_AddIdentity_15",
+        "Dependent_ESignet_GenerateToken_02"
+    ],
+    "TC_Resident_GrievanceTicket_17": [
+        "Dependent_Idrepo_AddIdentity_14",
+        "Dependent_ESignet_GenerateToken_01",
+        "TC_Resident_GetserviceHistory_58"
+    ],
+    "TC_Resident_GrievanceTicket_18": [
+        "Dependent_Idrepo_AddIdentity_15",
         "Dependent_ESignet_GenerateToken_02",
         "TC_Resident_GetserviceHistory_30"
     ],
+
     "TC_Resident_AuthLock_22": ["Dependent_Idrepo_AddIdentity_01"],
     "TC_Resident_GrievanceTicket_11": [
         "Dependent_Idrepo_AddIdentity_14",
@@ -1430,8 +1442,7 @@
     ],
     "TC_Resident_GrievanceTicket_06": [
         "Dependent_Idrepo_AddIdentity_14",
-        "Dependent_ESignet_GenerateToken_01",
-        "TC_Resident_GetserviceHistory_58"
+        "Dependent_ESignet_GenerateToken_01"
     ],
     "TC_Resident_GrievanceTicket_07": [
         "Dependent_Idrepo_AddIdentity_14",
