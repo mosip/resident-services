@@ -231,3 +231,47 @@ GetCheckEventIdStatus:
     }
   ]
 }'
+
+   Resident_GetCheckEventIdStatus_DiffOwner_EventFromUin_Neg:
+      endPoint: /resident/v1/events/{eventId}?langCode={langCode}
+      uniqueIdentifier: TC_Resident_GetEventIdStatus_14
+      description: Verify BOLA is blocked when a different logged-in resident (VID) queries another resident's UIN eventId status
+      role: residentNewVid
+      checkErrorsOnlyInResponse: true
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_02
+      inputTemplate: resident/GetCheckEventIdStatus/GetCheckEventIdStatus
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetServiceHistory_uin_all_Valid_Smoke_sid_eventId$",
+		"langCode": "$1STLANG$"
+}'
+      output: '{
+        "errors": [
+    {
+      "errorCode": "RES-SER-511"
+    }
+  ]
+}'
+
+   Resident_GetCheckEventIdStatus_DiffOwner_EventFromVid_Neg:
+      endPoint: /resident/v1/events/{eventId}?langCode={langCode}
+      uniqueIdentifier: TC_Resident_GetEventIdStatus_15
+      description: Verify BOLA is blocked when a different logged-in resident (UIN) queries another resident's VID eventId status
+      role: residentNew
+      checkErrorsOnlyInResponse: true
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_01
+      inputTemplate: resident/GetCheckEventIdStatus/GetCheckEventIdStatus
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetServiceHistory_vid_all_Valid_Smoke_sid_eventId$",
+		"langCode": "$1STLANG$"
+}'
+      output: '{
+        "errors": [
+    {
+      "errorCode": "RES-SER-511"
+    }
+  ]
+}'

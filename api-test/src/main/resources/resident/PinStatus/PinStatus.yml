@@ -84,3 +84,43 @@ PinStatus:
       	"eventId": "$ID:GetServiceHistory_uin_all_Valid_Smoke_sid_eventId$"
 }'
       output: "401"
+
+   Resident_PinStatus_DiffOwner_EventFromUin_Neg:
+      endPoint: /resident/v1/pinned/{eventId}
+      uniqueIdentifier: TC_Resident_PinStatus_06
+      description: Verify BOLA is blocked when a different logged-in resident (VID) pins another resident's UIN eventId
+      role: residentNewVid
+      restMethod: post
+      additionalDependencies: Dependent_ESignet_GenerateToken_02
+      inputTemplate: resident/PinStatus/PinStatus
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetServiceHistory_uin_all_Valid_Smoke_sid_eventId$"
+}'
+      output: '{
+      	"errors": [
+    {
+      "errorCode": "RES-SER-511"
+    }
+  ]
+}'
+
+   Resident_PinStatus_DiffOwner_EventFromVid_Neg:
+      endPoint: /resident/v1/pinned/{eventId}
+      uniqueIdentifier: TC_Resident_PinStatus_07
+      description: Verify BOLA is blocked when a different logged-in resident (UIN) pins another resident's VID eventId
+      role: residentNew
+      restMethod: post
+      additionalDependencies: Dependent_ESignet_GenerateToken_01
+      inputTemplate: resident/PinStatus/PinStatus
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetServiceHistory_vid_all_Valid_Smoke_sid_eventId$"
+}'
+      output: '{
+      	"errors": [
+    {
+      "errorCode": "RES-SER-511"
+    }
+  ]
+}'
