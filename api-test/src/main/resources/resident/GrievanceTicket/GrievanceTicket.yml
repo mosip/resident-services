@@ -126,7 +126,7 @@ GrievanceTicket:
    Resident_GrievanceTicket_uin_Diff_Eid_Neg:
       endPoint: /resident/v1/grievance/ticket
       uniqueIdentifier: TC_Resident_GrievanceTicket_06      
-      description: Verify that the system returns an error when the API is called with logged in using UIN with EID taken from other UIN
+      description: Verify BOLA is blocked when logged in with UIN but grievance eventId belongs to a different resident (VID)
       role: residentNew
       checkErrorsOnlyInResponse: true
       restMethod: post
@@ -135,7 +135,7 @@ GrievanceTicket:
       outputTemplate: resident/error
       input: '{
 		"requesttime": "$TIMESTAMP$",
-	    "eventId" : "21683123465", 
+	    "eventId" : "$ID:GetServiceHistory_vid_all_Valid_Smoke_sid_eventId$", 
 	    "name" : "FR",
 	    "emailId" : "$ID:AddIdentity_Esignet_Integ_smoke_Pos_EMAIL$", 
 	    "alternateEmailId" : "null", 
@@ -146,7 +146,7 @@ GrievanceTicket:
       output: '{
       	"errors": [
     {
-      "errorCode": "RES-SER-410"
+      "errorCode": "RES-SER-511"
     }
   ]
 }'
@@ -346,7 +346,7 @@ GrievanceTicket:
    Resident_GrievanceTicket_vid_Diff_Eid_Neg:
       endPoint: /resident/v1/grievance/ticket
       uniqueIdentifier: TC_Resident_GrievanceTicket_14      
-      description: Verify that the system returns an error when the API is called with logged in using VID and given EID belongs to different VID
+      description: Verify BOLA is blocked when logged in with VID but grievance eventId belongs to a different resident (UIN)
       role: residentNewVid
       checkErrorsOnlyInResponse: true
       restMethod: post
@@ -355,7 +355,7 @@ GrievanceTicket:
       outputTemplate: resident/error
       input: '{
 		"requesttime": "$TIMESTAMP$",
-	    "eventId" : "21683123465", 
+	    "eventId" : "$ID:GetServiceHistory_uin_all_Valid_Smoke_sid_eventId$", 
 	    "name" : "FR",
 	    "emailId" : "$ID:AddIdentity_Esignet_Integ_Vid_smoke_Pos_EMAIL$", 
 	    "alternateEmailId" : "null", 
@@ -366,7 +366,7 @@ GrievanceTicket:
       output: '{
       	"errors": [
     {
-      "errorCode": "RES-SER-410"
+      "errorCode": "RES-SER-511"
     }
   ]
 }'
