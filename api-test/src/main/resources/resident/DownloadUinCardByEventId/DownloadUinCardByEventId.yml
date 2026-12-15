@@ -92,9 +92,29 @@ DownloadUinCardByEventId:
       ] 
 }'
 
-   Resident_DownloadUinCardByEventId_DiffOwner_EventFromUin_Neg:
+   Resident_DownloadUinCardByEventId_uin_Diff_User_Neg:
       endPoint: /resident/v1/download-card/event/{eventId}
       uniqueIdentifier: TC_Resident_DownloadUinCardByEventId_06
+      description: Verify that the system returns an error when the API is called with a valid UIN and different user
+      role: resident
+      validityCheckRequired: true
+      restMethod: get
+      inputTemplate: resident/DownloadUinCardByEventId/DownloadUinCardByEventId
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetRequestCardVid_uin_all_Valid_Smoke_sid_eventid$"
+}'
+      output: '{
+        "errors": [
+         {
+            "errorCode": "KER-ATH-401"
+          }
+       ]
+}'
+
+   Resident_DownloadUinCardByEventId_DiffOwner_EventFromUin_Neg:
+      endPoint: /resident/v1/download-card/event/{eventId}
+      uniqueIdentifier: TC_Resident_DownloadUinCardByEventId_07
       description: Verify BOLA is blocked when a different logged-in resident (VID) uses another resident's UIN eventId to download the card PDF
       role: residentNewVid
       restMethod: get
@@ -114,7 +134,7 @@ DownloadUinCardByEventId:
 
    Resident_DownloadUinCardByEventId_DiffOwner_EventFromVid_Neg:
       endPoint: /resident/v1/download-card/event/{eventId}
-      uniqueIdentifier: TC_Resident_DownloadUinCardByEventId_07
+      uniqueIdentifier: TC_Resident_DownloadUinCardByEventId_08
       description: Verify BOLA is blocked when a different logged-in resident (UIN) uses another resident's VID eventId to download the card PDF
       role: residentNew
       restMethod: get
