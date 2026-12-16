@@ -1,0 +1,60 @@
+PhysicalCardOrderRedirect:
+   Resident_PhysicalCardOrderRedirect_DiffOwner_EventFromUin_Neg:
+      endPoint: /resident/v1/physical-card/order-redirect?eventId={eventId}
+      uniqueIdentifier: TC_Resident_PhysicalCardOrderRedirect_01
+      description: Verify BOLA is blocked when a different logged-in resident (VID) uses another resident's UIN eventId on physical-card order-redirect
+      role: residentNewVid
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_02
+      inputTemplate: resident/PhysicalCardOrderRedirect/PhysicalCardOrderRedirect
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetServiceHistory_uin_all_Valid_Smoke_sid_eventId$"
+}'
+      output: '{
+      	"errors": [
+    {
+      "errorCode": "RES-SER-511"
+    }
+  ]
+}'
+
+   Resident_PhysicalCardOrderRedirect_DiffOwner_EventFromVid_Neg:
+      endPoint: /resident/v1/physical-card/order-redirect?eventId={eventId}
+      uniqueIdentifier: TC_Resident_PhysicalCardOrderRedirect_02
+      description: Verify BOLA is blocked when a different logged-in resident (UIN) uses another resident's VID eventId on physical-card order-redirect
+      role: residentNew
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_01
+      inputTemplate: resident/PhysicalCardOrderRedirect/PhysicalCardOrderRedirect
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetServiceHistory_vid_all_Valid_Smoke_sid_eventId$"
+}'
+      output: '{
+      	"errors": [
+    {
+      "errorCode": "RES-SER-511"
+    }
+  ]
+}'
+
+   Resident_PhysicalCardOrderRedirect_Invalid_EventId_Neg:
+      endPoint: /resident/v1/physical-card/order-redirect?eventId={eventId}
+      uniqueIdentifier: TC_Resident_PhysicalCardOrderRedirect_03
+      description: Verify that the system returns an error when physical-card order-redirect is called with an invalid eventId format
+      role: residentNew
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_01
+      inputTemplate: resident/PhysicalCardOrderRedirect/PhysicalCardOrderRedirect
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$@kk$"
+}'
+      output: '{
+      	"errors": [
+    {
+      "errorCode": "RES-SER-410"
+    }
+  ]
+}'

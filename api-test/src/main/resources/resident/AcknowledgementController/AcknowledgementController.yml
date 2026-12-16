@@ -305,3 +305,45 @@ GetAcknowledgementController:
          }
       ]      
 }'
+
+   Resident_GetAuthorizationtoken_DiffOwner_EventFromUin_Neg:
+      endPoint: /resident/v1/ack/download/pdf/event/{eventId}/language/{languageCode}
+      uniqueIdentifier: TC_Resident_GetAuthorizationtoken_16
+      description: Verify BOLA is blocked when a different logged-in resident (VID) uses another resident's UIN eventId to download acknowledgement PDF
+      role: residentNewVid
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_02
+      inputTemplate: resident/AcknowledgementController/AcknowledgementController
+      outputTemplate: resident/error
+      input: '{
+		  "languageCode": "$1STLANG$",
+		  "eventId":  "$ID:GetRequestCardVid_uin_all_Valid_Smoke_sid_eventid$"
+}'
+      output: '{
+      "errors": [
+         {
+            "errorCode": "RES-SER-511"
+         }
+      ]      
+}'
+
+   Resident_GetAuthorizationtoken_DiffOwner_EventFromVid_Neg:
+      endPoint: /resident/v1/ack/download/pdf/event/{eventId}/language/{languageCode}
+      uniqueIdentifier: TC_Resident_GetAuthorizationtoken_17
+      description: Verify BOLA is blocked when a different logged-in resident (UIN) uses another resident's VID eventId to download acknowledgement PDF
+      role: residentNew
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_01
+      inputTemplate: resident/AcknowledgementController/AcknowledgementController
+      outputTemplate: resident/error
+      input: '{
+		  "languageCode": "$1STLANG$",
+		  "eventId":  "$ID:GetRequestCardVid_vid_all_Valid_Smoke_sid_eventid$"
+}'
+      output: '{
+      "errors": [
+         {
+            "errorCode": "RES-SER-511"
+         }
+      ]      
+}'

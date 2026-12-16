@@ -834,6 +834,24 @@
 				name="io.mosip.testrig.apirig.resident.testscripts.PostWithOnlyPathParam" />
 		</classes>
 	</test>
+	<test name="DiscardPendingDraft">
+		<parameter name="ymlFile"
+			value="resident/DiscardPendingDraft/DiscardPendingDraft.yml" />
+		<parameter name="sendEsignetToken" value="true" />
+		<classes>
+			<class
+				name="io.mosip.testrig.apirig.resident.testscripts.PostWithOnlyPathParam" />
+		</classes>
+	</test>
+	<test name="PhysicalCardOrderRedirect">
+		<parameter name="ymlFile"
+			value="resident/PhysicalCardOrderRedirect/PhysicalCardOrderRedirect.yml" />
+		<parameter name="sendEsignetToken" value="true" />
+		<classes>
+			<class
+				name="io.mosip.testrig.apirig.resident.testscripts.GetWithParam" />
+		</classes>
+	</test>
 	<test name="RevokeVIDNew">
 		<parameter name="ymlFile"
 			value="resident/RevokeVIDNew/CreateRevokeVIDNew.yml" />

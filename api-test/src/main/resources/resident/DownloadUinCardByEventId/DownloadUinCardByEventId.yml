@@ -111,3 +111,43 @@ DownloadUinCardByEventId:
           }
        ]
 }'
+
+   Resident_DownloadUinCardByEventId_DiffOwner_EventFromUin_Neg:
+      endPoint: /resident/v1/download-card/event/{eventId}
+      uniqueIdentifier: TC_Resident_DownloadUinCardByEventId_07
+      description: Verify BOLA is blocked when a different logged-in resident (VID) uses another resident's UIN eventId to download the card PDF
+      role: residentNewVid
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_02
+      inputTemplate: resident/DownloadUinCardByEventId/DownloadUinCardByEventId
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetRequestCardVid_uin_all_Valid_Smoke_sid_eventid$"
+}'
+      output: '{
+        "errors": [
+         {
+            "errorCode": "RES-SER-511"
+          }
+       ]
+}'
+
+   Resident_DownloadUinCardByEventId_DiffOwner_EventFromVid_Neg:
+      endPoint: /resident/v1/download-card/event/{eventId}
+      uniqueIdentifier: TC_Resident_DownloadUinCardByEventId_08
+      description: Verify BOLA is blocked when a different logged-in resident (UIN) uses another resident's VID eventId to download the card PDF
+      role: residentNew
+      restMethod: get
+      additionalDependencies: Dependent_ESignet_GenerateToken_01
+      inputTemplate: resident/DownloadUinCardByEventId/DownloadUinCardByEventId
+      outputTemplate: resident/error
+      input: '{
+      	"eventId": "$ID:GetRequestCardVid_vid_all_Valid_Smoke_sid_eventid$"
+}'
+      output: '{
+        "errors": [
+         {
+            "errorCode": "RES-SER-511"
+          }
+       ]
+}'
