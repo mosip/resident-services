@@ -2,11 +2,14 @@ package io.mosip.resident.service.impl;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.powermock.api.mockito.PowerMockito.when;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +22,7 @@ import org.json.simple.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -250,5 +254,60 @@ public class OTPManagerServiceImplTest {
         when(requestValidator.validateUserIdAndTransactionId(Mockito.anyString(), Mockito.anyString())).thenReturn(List.of("PHONE"));
         Mockito.when(residentService.reqUinUpdate(Mockito.any(), Mockito.any(), Mockito.anyBoolean(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(Tuples.of(new ResidentUpdateResponseDTO(), "passed"));
         assertEquals("passed",otpManagerService.updateUserId("kam@g.com", "1232323232").getT2());
+    }
+
+    @Test
+    public void testSendThenValidateOtpUseSameSha512Hash() throws ResidentServiceCheckedException, IOException, ApisResourceAccessException {
+        otpRequestDTOV2.setUserId("abc@gamail.com");
+        ArgumentCaptor<OtpTransactionEntity> savedCaptor = ArgumentCaptor.forClass(OtpTransactionEntity.class);
+        assertTrue(otpManagerService.sendOtp(requestDTO, "EMAIL", "eng", identityDTO));
+        Mockito.verify(otpTransactionRepository).save(savedCaptor.capture());
+        String savedOtpHash = savedCaptor.getValue().getOtpHash();
+
+        when(otpTransactionRepository.existsByOtpHashAndStatusCode(Mockito.anyString(), Mockito.anyString())).thenReturn(false);
+        otpManagerService.validateOtp("111111", "abc@gamail.com", "1234567891");
+        ArgumentCaptor<String> lookupCaptor = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(otpTransactionRepository).existsByOtpHashAndStatusCode(lookupCaptor.capture(), Mockito.anyString());
+        assertEquals(savedOtpHash, lookupCaptor.getValue());
+    }
+
+    @Test
+    public void testValidateOtpWithDifferentOtpGivesDifferentHash() throws ResidentServiceCheckedException, ApisResourceAccessException {
+        when(otpTransactionRepository.existsByOtpHashAndStatusCode(Mockito.anyString(), Mockito.anyString())).thenReturn(false);
+        otpManagerService.validateOtp("111111", "abc@gamail.com", "1234567891");
+        otpManagerService.validateOtp("222222", "abc@gamail.com", "1234567891");
+        ArgumentCaptor<String> lookupCaptor = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(otpTransactionRepository, Mockito.times(2)).existsByOtpHashAndStatusCode(lookupCaptor.capture(), Mockito.anyString());
+        assertNotEquals(lookupCaptor.getAllValues().get(0), lookupCaptor.getAllValues().get(1));
+    }
+
+    @Test
+    public void testSendOtpStoresSha512OtpHashAndRefId() throws ResidentServiceCheckedException, IOException, ApisResourceAccessException {
+        otpRequestDTOV2.setUserId("abc@gamail.com");
+        ArgumentCaptor<OtpTransactionEntity> savedCaptor = ArgumentCaptor.forClass(OtpTransactionEntity.class);
+        assertTrue(otpManagerService.sendOtp(requestDTO, "EMAIL", "eng", identityDTO));
+        Mockito.verify(otpTransactionRepository).save(savedCaptor.capture());
+        OtpTransactionEntity saved = savedCaptor.getValue();
+        String userIdHex = HexFormat.of().withUpperCase().formatHex("abc@gamail.com".getBytes(StandardCharsets.UTF_8));
+        String otpHex = HexFormat.of().withUpperCase().formatHex("111111".getBytes(StandardCharsets.UTF_8));
+
+        assertTrue(saved.getOtpHash().matches("[0-9A-F]{128}"));
+        assertFalse(saved.getOtpHash().contains(userIdHex));
+        assertFalse(saved.getOtpHash().contains(otpHex));
+        assertTrue(saved.getRefId().matches("[0-9A-F]{128}"));
+        assertFalse(saved.getRefId().contains(userIdHex));
+    }
+
+    @Test
+    public void testFloodCheckUsesStoredRefId() throws ResidentServiceCheckedException, IOException, ApisResourceAccessException {
+        ArgumentCaptor<OtpTransactionEntity> savedCaptor = ArgumentCaptor.forClass(OtpTransactionEntity.class);
+        ArgumentCaptor<String> refIdCaptor = ArgumentCaptor.forClass(String.class);
+        assertTrue(otpManagerService.sendOtp(requestDTO, "EMAIL", "eng", identityDTO));
+        assertTrue(otpManagerService.sendOtp(requestDTO, "EMAIL", "eng", identityDTO));
+        Mockito.verify(otpTransactionRepository, Mockito.times(2)).save(savedCaptor.capture());
+        Mockito.verify(otpTransactionRepository, Mockito.times(2)).checkotpsent(refIdCaptor.capture(), any(), any(), any());
+
+        assertEquals(savedCaptor.getAllValues().get(0).getRefId(), refIdCaptor.getAllValues().get(0));
+        assertEquals(refIdCaptor.getAllValues().get(0), refIdCaptor.getAllValues().get(1));
     }
 }
