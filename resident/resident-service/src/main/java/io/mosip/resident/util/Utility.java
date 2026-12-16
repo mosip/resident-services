@@ -70,6 +70,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serializable;
 import java.net.URL;
+import java.nio.ByteOrder;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.chrono.Chronology;
@@ -611,6 +613,26 @@ public class Utility {
 			return null;
 		}
 		return HMACUtils2.digestAsPlainText(value.getBytes());
+	}
+
+	/**
+	 * Computes the SHA-512 digest of the given bytes and returns it as uppercase hex (128 characters).
+	 * A new MessageDigest is created per call, so the method is thread-safe and needs no reset.
+	 *
+	 * TODO: once an equivalent method is available in the commons library (kernel-core HMACUtils2),
+	 * use that method instead of this one.
+	 *
+	 * @param data the bytes to digest
+	 * @return SHA-512 digest as 128 uppercase hex characters
+	 * @throws ResidentServiceException if the SHA-512 algorithm is not available
+	 */
+	public static String sha512DigestAsPlainText(byte[] data) throws ResidentServiceException {
+		try {
+			MessageDigest digest = MessageDigest.getInstance("SHA-512");
+			return HMACUtils2.encodeBytesToHex(digest.digest(data), true, ByteOrder.BIG_ENDIAN);
+		} catch (NoSuchAlgorithmException e) {
+			throw new ResidentServiceException(ResidentErrorCode.NO_SUCH_ALGORITHM_EXCEPTION, e);
+		}
 	}
 
 	private String formatDateTimeForPattern(LocalDateTime localDateTime, String locale, String defaultDateTimePattern, int timeZoneOffset) {
