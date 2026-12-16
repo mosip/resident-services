@@ -1,0 +1,60 @@
+DiscardPendingDraft:
+   Resident_DiscardPendingDraft_DiffOwner_EventFromUin_Neg:
+      endPoint: /resident/v1/identity/discardPendingDraft/{eid}
+      uniqueIdentifier: TC_Resident_DiscardPendingDraft_01
+      description: Verify BOLA is blocked when a different logged-in resident (VID) discards another resident's UIN event/draft by eventId
+      role: residentNewVid
+      restMethod: post
+      additionalDependencies: Dependent_ESignet_GenerateToken_02
+      inputTemplate: resident/DiscardPendingDraft/DiscardPendingDraft
+      outputTemplate: resident/error
+      input: '{
+      	"eid": "$ID:GetServiceHistory_uin_all_Valid_Smoke_sid_eventId$"
+}'
+      output: '{
+      	"errors": [
+    {
+      "errorCode": "RES-SER-511"
+    }
+  ]
+}'
+
+   Resident_DiscardPendingDraft_DiffOwner_EventFromVid_Neg:
+      endPoint: /resident/v1/identity/discardPendingDraft/{eid}
+      uniqueIdentifier: TC_Resident_DiscardPendingDraft_02
+      description: Verify BOLA is blocked when a different logged-in resident (UIN) discards another resident's VID event/draft by eventId
+      role: residentNew
+      restMethod: post
+      additionalDependencies: Dependent_ESignet_GenerateToken_01
+      inputTemplate: resident/DiscardPendingDraft/DiscardPendingDraft
+      outputTemplate: resident/error
+      input: '{
+      	"eid": "$ID:GetServiceHistory_vid_all_Valid_Smoke_sid_eventId$"
+}'
+      output: '{
+      	"errors": [
+    {
+      "errorCode": "RES-SER-511"
+    }
+  ]
+}'
+
+   Resident_DiscardPendingDraft_Invalid_EventId_Neg:
+      endPoint: /resident/v1/identity/discardPendingDraft/{eid}
+      uniqueIdentifier: TC_Resident_DiscardPendingDraft_03
+      description: Verify that the system returns an error when discardPendingDraft is called with an invalid eventId format
+      role: residentNew
+      restMethod: post
+      additionalDependencies: Dependent_ESignet_GenerateToken_01
+      inputTemplate: resident/DiscardPendingDraft/DiscardPendingDraft
+      outputTemplate: resident/error
+      input: '{
+      	"eid": "$@kk$"
+}'
+      output: '{
+      	"errors": [
+    {
+      "errorCode": "RES-SER-410"
+    }
+  ]
+}'
