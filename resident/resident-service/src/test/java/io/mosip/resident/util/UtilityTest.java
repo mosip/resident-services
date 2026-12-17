@@ -1427,4 +1427,11 @@ public class UtilityTest {
 		String logoData = utility.getPDFHeaderLogo();
 		assertNotNull(logoData);
 	}
+
+	@Test
+	public void testSha512DigestAsPlainTextKnownValue() {
+		String hash = Utility.sha512DigestAsPlainText("abc".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		assertEquals("DDAF35A193617ABACC417349AE20413112E6FA4E89A97EA20A9EEEE64B55D39A"
+				+ "2192992A274FC1A836BA3C23A3FEEBBD454D4423643CE80E2A9AC94FA54CA49F", hash);
+	}
 }

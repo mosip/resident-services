@@ -3,7 +3,6 @@ package io.mosip.resident.service.impl;
 import io.mosip.kernel.core.http.ResponseWrapper;
 import io.mosip.kernel.core.logger.spi.Logger;
 import io.mosip.kernel.core.util.DateUtils2;
-import io.mosip.kernel.core.util.HMACUtils;
 import io.mosip.preregistration.application.constant.PreRegLoginConstant;
 import io.mosip.preregistration.application.constant.PreRegLoginErrorConstants;
 import io.mosip.preregistration.application.dto.OTPGenerateRequestDTO;
@@ -32,6 +31,7 @@ import io.mosip.resident.service.ResidentService;
 import io.mosip.resident.util.AvailableClaimUtility;
 import io.mosip.resident.util.IdentityDataUtil;
 import io.mosip.resident.util.TemplateUtil;
+import io.mosip.resident.util.Utility;
 import io.mosip.resident.validator.RequestValidator;
 import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,8 +46,8 @@ import org.springframework.web.client.RestTemplate;
 import reactor.util.function.Tuple2;
 import reactor.util.function.Tuple3;
 
-import javax.xml.bind.DatatypeConverter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -104,7 +104,7 @@ public class OtpManagerServiceImpl implements OtpManager {
         String userId = requestDTO.getRequest().getUserId();
         NotificationRequestDto notificationRequestDto = new NotificationRequestDtoV2();
         notificationRequestDto.setId(availableClaimUtility.getResidentIndvidualIdFromSession());
-        String refId = this.hash(userId+requestDTO.getRequest().getTransactionId());
+        String refId = Utility.sha512DigestAsPlainText((userId + requestDTO.getRequest().getTransactionId()).getBytes(StandardCharsets.UTF_8));
         if (this.otpRepo.checkotpsent(refId, "active", DateUtils2.getUTCCurrentDateTime(), DateUtils2.getUTCCurrentDateTime()
                 .minusMinutes(Objects.requireNonNull(this.environment.getProperty("otp.request.flooding.duration", Long.class)))) >
         Objects.requireNonNull(this.environment.getProperty("otp.request.flooding.max-count", Integer.class))) {
@@ -113,12 +113,12 @@ public class OtpManagerServiceImpl implements OtpManager {
         } else {
             String otp = this.generateOTP(requestDTO);
             logger.info("sessionId", "idType", "id", "In generateOTP method of otpmanager service OTP generated");
-            String otpHash = digestAsPlainText((userId + this.environment.getProperty("mosip.kernel.data-key-splitter") + otp+
-                    requestDTO.getRequest().getTransactionId()).getBytes());
+            String otpHash = Utility.sha512DigestAsPlainText((userId + this.environment.getProperty("mosip.kernel.data-key-splitter") + otp+
+                    requestDTO.getRequest().getTransactionId()).getBytes(StandardCharsets.UTF_8));
             OtpTransactionEntity otpTxn;
             otpTxn = new OtpTransactionEntity();
             otpTxn.setId(UUID.randomUUID().toString());
-            otpTxn.setRefId(this.hash(userId + requestDTO.getRequest().getTransactionId()));
+            otpTxn.setRefId(refId);
             otpTxn.setOtpHash(otpHash);
             otpTxn.setCrBy(this.environment.getProperty("resident.clientId"));
             otpTxn.setCrDtimes(DateUtils2.getUTCCurrentDateTime());
@@ -194,8 +194,8 @@ public class OtpManagerServiceImpl implements OtpManager {
     public boolean 	validateOtp(String otp, String userId, String transactionId) throws ApisResourceAccessException, ResidentServiceCheckedException {
         logger.info("sessionId", "idType", "id", "In validateOtp method of otpmanager service ");
         String otpHash;
-        otpHash = digestAsPlainText(
-                (userId + this.environment.getProperty("mosip.kernel.data-key-splitter") + otp+transactionId).getBytes());
+        otpHash = Utility.sha512DigestAsPlainText(
+                (userId + this.environment.getProperty("mosip.kernel.data-key-splitter") + otp+transactionId).getBytes(StandardCharsets.UTF_8));
 
         if (!otpRepo.existsByOtpHashAndStatusCode(otpHash, PreRegLoginConstant.ACTIVE_STATUS)) {
             return false;
@@ -243,13 +243,5 @@ public class OtpManagerServiceImpl implements OtpManager {
         } else{
             return EMAIL;
         }
-    }
-
-    public static String digestAsPlainText(byte[] data) {
-        return DatatypeConverter.printHexBinary(data).toUpperCase();
-    }
-
-    public String hash(String id) throws ResidentServiceException {
-        return HMACUtils.digestAsPlainText(id.getBytes());
     }
 }
