@@ -1,0 +1,80 @@
+#image:
+#  registry: docker.io
+#  repository: mosipid/partner-onboarder
+#  tag: 1.4.0
+
+onboarding:
+  modules:
+    - name: resident-oidc
+      enabled: true
+
+  # Overrides for the Resident OIDC partner onboarding properties
+  # (refer https://github.com/mosip/mosip-onboarding/blob/v1.4.0/properties/resident-oidc.properties).
+  # Only the keys present here override the defaults baked into the onboarder image; remove a key to keep its default.
+  # Update the required values as needed, e.g. after a "policy group/policy/partner already exists" or similar PMS error,
+  # pick a new PARTNER_KC_USERNAME/POLICY_NAME/POLICY_GROUP_NAME here and re-run the onboarder.
+  propertiesOverride:
+    resident-oidc:
+      APPLICATION_ID: partner
+      MODULE_CLIENTID: mosip-pms-client
+      POLICY_NAME: mpolicy-default-resident-oidc
+      POLICY_GROUP_NAME: mpolicygroup-default-resident-oidc
+      PARTNER_KC_USERNAME: mpartner-default-resident-oidc
+      PARTNER_ORGANIZATION_NAME: IITB
+      PARTNER_TYPE: Auth_Partner
+      PARTNER_DOMAIN: Auth
+      # Keycloak user created (and later deleted) to act as the partner manager for this run.
+      PARTNER_MANAGER_USERNAME: residentoidc-kc-mockusername
+      PARTNER_MANAGER_PASSWORD: residentoidc-kc-mockuserpassword
+      OIDC_CLIENT_NAME: Resident-Portal
+      # Leave LOGO_URI/REDIRECT_URIS empty to use the auto-derived defaults:
+      #   LOGO_URI: https://<mosip-resident-host>/assets/MOSIP%20Vertical%20Black.png
+      #   REDIRECT_URIS: https://<mosip-api-internal-host>/resident/v1/login-redirect/**
+      LOGO_URI: ""
+      REDIRECT_URIS: ""
+      # Keymanager reference used to fetch the RESIDENT cert used to sign userinfo responses.
+      CERT_APPLICATION_ID: RESIDENT
+      CERT_REFERENCE_ID: ESIGNET_USER_INFO
+      # PMS V3 OIDC-client fields (optional). Provide raw JSON as a quoted YAML string, e.g.:
+      #   CLIENT_NAME_LANG_MAP: '{"eng":"Resident Portal","fra":"Portail Resident"}'
+      #   ADDITIONAL_CONFIG: '{"consent_expire_in_mins":20160,"signup_banner_required":true}'
+      # consent_expire_in_mins must be a JSON number, not a quoted string.
+      # Leave empty to send an empty object ({}).
+      CLIENT_NAME_LANG_MAP: ""
+      ADDITIONAL_CONFIG: ""
+      # Auth-policy document (path inside the onboarder image) applied to the created policy.
+      POLICY_DATA_FILE: ./default-resident-oidc-policy.json
+      # Set to "false" to skip creating the `resident-oidc-onboarder-key` secret in the cluster
+      # (client id is still available in the onboarder report). Leave empty to keep the default (true).
+      SYNC_LIVE_DEPLOYMENT: ""
+
+  # `onboarding.configmaps.onboarder-namespace.ns_esignet` is set to the resident namespace by install.sh,
+  # so that the `resident-oidc-onboarder-key` secret is created in the resident namespace.
+  # If you want to override configmaps, secrets or volumes, uncomment and modify.
+  # configmaps:
+  #   s3:
+  #     s3-host: 'http://minio.minio:9000'
+  #     s3-user-key: 'admin'
+  #     s3-region: ''
+  #
+  #   onboarder-namespace:
+  #     ns_mimoto: mimoto
+  #     ns_esignet: resident
+  #     ns_signup: signup
+  #
+  # secrets:
+  #   s3:
+  #     s3-user-secret: 'password'
+  #
+  # volumes:
+  #   reports:
+  #     name: onboarder-reports
+  #     storageClass: nfs-csi
+  #     accessModes:
+  #       - ReadWriteMany
+  #     size: 10Mi
+  #     existingClaim: ""
+  #     mountDir: /home/mosip/reports
+  #
+  # variables:
+  #   push_reports_to_s3: true
