@@ -7,3 +7,8 @@ GH-1657------Resident_CredentialsStatus_VID_All_Valid_Smoke_euin
 GH-1657------Resident_CredentialsStatus_VID_All_Valid_Smoke_Reprint
 GH-1657------Resident_CredentialsStatus_VID_All_Valid_Smoke_QrCode
 GH-1661------Resident_RequestCredentials_euin_VID_CheckVidIs_REVOKED_Neg
+DCS-214------Resident_DownloadUinCard_all_Valid_Smoke
+DCS-214------Resident_DownloadUinCardByEventId_uin_all_Valid_Smoke
+DCS-214------Resident_DownloadUinCardByEventId_vid_all_Valid_Smoke
+DCS-214------Resident_GetAidStage_Valid_Processed_RID_Smoke
+DCS-214------Resident_AuditLogValidation_All_Valid_Smoke
