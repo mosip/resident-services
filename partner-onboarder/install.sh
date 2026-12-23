@@ -15,9 +15,14 @@ COPY_UTIL=../deploy/copy_cm_func.sh
 echo Create $NS namespace
 kubectl create ns $NS || true
 
+# Escapes the characters which are special to helm's --set/--set-string value parser.
+function helm_escape() {
+  printf '%s' "$1" | sed -e 's/[\\,{}]/\\&/g'
+}
+
 function installing_onboarder() {
 
-  read -p "Is values.yaml for onboarder chart set correctly as part of pre-requisites? (Y/n) : " yn;
+  read -r -p "Is values.yaml for onboarder chart set correctly as part of pre-requisites? (Y/n) : " yn;
   if [[ $yn != "Y" ]] && [[ $yn != "y" ]] ; then
     echo "Please update values.yaml and re-run the script; EXITING;"
     exit 1;
@@ -26,35 +31,34 @@ function installing_onboarder() {
   echo "Do you have public domain & valid SSL? (Y/n) "
   echo "Y: if you have public domain & valid ssl certificate"
   echo "n: If you don't have a public domain and a valid SSL certificate. Note: It is recommended to use this option only in development environments."
-  read -p "" flag
+  read -r -p "" flag
 
   if [ -z "$flag" ]; then
     echo "'flag' was not provided; EXITING;"
     exit 1;
   fi
-  ENABLE_INSECURE=''
+  # Helm arguments are collected in an array so that user inputs are always passed as literal values.
+  HELM_ARGS=(--set-string "onboarding.configmaps.onboarder-namespace.ns_esignet=$NS")
   if [ "$flag" = "n" ]; then
-    ENABLE_INSECURE='--set onboarding.configmaps.onboarding.ENABLE_INSECURE=true';
+    HELM_ARGS+=(--set onboarding.configmaps.onboarding.ENABLE_INSECURE=true)
   fi
 
-  NFS_OPTION=''
-  S3_OPTION=''
   push_reports_to_s3=false
   config_complete=false  # flag to check if S3 or NFS is configured
   while [ "$config_complete" = false ]; do
-    read -p "Do you have S3 details for storing Onboarder reports? (Y/n) : " ans
+    read -r -p "Do you have S3 details for storing Onboarder reports? (Y/n) : " ans
     if [[ "$ans" == "y" || "$ans" == "Y" ]]; then
-      read -p "Please provide S3 host: " s3_host
+      read -r -p "Please provide S3 host: " s3_host
       if [[ -z $s3_host ]]; then
         echo "S3 host not provided; EXITING;"
         exit 1;
       fi
-      read -p "Please provide S3 region: " s3_region
+      read -r -p "Please provide S3 region: " s3_region
       if [[ $s3_region == *[' !@#$%^&*()+']* ]]; then
         echo "S3 region should not contain spaces or special characters; EXITING;"
         exit 1;
       fi
-      read -p "Please provide S3 bucket: " s3_bucket
+      read -r -p "Please provide S3 bucket: " s3_bucket
       if [[ -z $s3_bucket ]]; then
         echo "S3 bucket not provided; EXITING;"
         exit 1;
@@ -63,44 +67,54 @@ function installing_onboarder() {
         echo "S3 bucket should not contain spaces or special characters; EXITING;"
         exit 1;
       fi
-      read -p "Please provide S3 access key: " s3_user_key
+      read -r -p "Please provide S3 access key: " s3_user_key
       if [[ -z $s3_user_key ]]; then
         echo "S3 access key not provided; EXITING;"
         exit 1;
       fi
-      read -s -p "Please provide S3 secret key: " s3_secret_key
+      read -r -s -p "Please provide S3 secret key: " s3_secret_key
       echo
       if [[ -z $s3_secret_key ]]; then
         echo "S3 secret key not provided; EXITING;"
         exit 1;
       fi
-      S3_OPTION="--set onboarding.configmaps.s3.s3-host=$s3_host --set onboarding.configmaps.s3.s3-user-key=$s3_user_key --set onboarding.configmaps.s3.s3-region=$s3_region --set onboarding.configmaps.s3.s3-bucket-name=$s3_bucket --set onboarding.secrets.s3.s3-user-secret=$s3_secret_key"
+      HELM_ARGS+=(
+        --set-string "onboarding.configmaps.s3.s3-host=$(helm_escape "$s3_host")"
+        --set-string "onboarding.configmaps.s3.s3-user-key=$(helm_escape "$s3_user_key")"
+        --set-string "onboarding.configmaps.s3.s3-region=$(helm_escape "$s3_region")"
+        --set-string "onboarding.configmaps.s3.s3-bucket-name=$(helm_escape "$s3_bucket")"
+        --set-string "onboarding.secrets.s3.s3-user-secret=$(helm_escape "$s3_secret_key")"
+      )
       push_reports_to_s3=true
       config_complete=true
     elif [[ "$ans" == "n" || "$ans" == "N" ]]; then
       push_reports_to_s3=false
-      read -p "Since S3 details are not available, do you want to use NFS directory mount for storing reports? (y/n) : " answer
+      read -r -p "Since S3 details are not available, do you want to use NFS directory mount for storing reports? (y/n) : " answer
       if [[ $answer == "Y" ]] || [[ $answer == "y" ]]; then
-        read -p "Please provide NFS Server IP: " nfs_server
-        if [[ -z $nfs_server ]]; then
-          echo "NFS server not provided; EXITING."
+        # The chart stores the reports in a PVC that is provisioned through a storage class.
+        read -r -p "Please provide NFS storage class name (default: nfs-csi): " nfs_storage_class
+        nfs_storage_class=${nfs_storage_class:-nfs-csi}
+        if ! kubectl get storageclass "$nfs_storage_class" >/dev/null; then
+          echo "Unable to find storage class '$nfs_storage_class' in the cluster; EXITING."
           exit 1;
         fi
-        read -p "Please provide NFS directory to store reports from NFS server (e.g. /srv/nfs/mosip/<sandbox>/onboarder/), make sure permission is 777 for the folder: " nfs_path
-        if [[ -z $nfs_path ]]; then
-          echo "NFS Path not provided; EXITING."
-          exit 1;
-        fi
-        NFS_OPTION="--set onboarding.volumes.reports.nfs.server=$nfs_server --set onboarding.volumes.reports.nfs.path=$nfs_path"
+        HELM_ARGS+=(--set-string "onboarding.volumes.reports.storageClass=$(helm_escape "$nfs_storage_class")")
         config_complete=true
       else
-        echo "Please rerun the script with either S3 or NFS server details."
+        echo "Please rerun the script with either S3 or NFS storage class details."
         exit 1;
       fi
     else
       echo "Invalid input. Please respond with Y (yes) or N (no)."
     fi
   done
+
+  # Unique password for the temporary Keycloak partner manager user, generated for every run.
+  if ! partner_manager_password=$(openssl rand -hex 24); then
+    echo "Unable to generate the partner manager password, please make sure openssl is installed; EXITING;"
+    exit 1;
+  fi
+  HELM_ARGS+=(--set-string "onboarding.propertiesOverride.resident-oidc.PARTNER_MANAGER_PASSWORD=$partner_manager_password")
 
   # NOTE: Istio injection is intentionally NOT disabled at namespace level since the resident
   # service runs in this namespace with Istio. The onboarder chart disables the sidecar on its
@@ -121,14 +135,21 @@ function installing_onboarder() {
   # created alongside the resident service (the job only has RBAC within its own namespace).
   echo Onboarding Resident OIDC partner
   helm -n $NS install $RELEASE_NAME mosip/partner-onboarder \
-    $NFS_OPTION \
-    $S3_OPTION \
-    --set onboarding.variables.push_reports_to_s3=$push_reports_to_s3 \
-    --set onboarding.configmaps.onboarder-namespace.ns_esignet=$NS \
-    $ENABLE_INSECURE \
     -f values.yaml \
+    --set onboarding.variables.push_reports_to_s3=$push_reports_to_s3 \
+    "${HELM_ARGS[@]}" \
     --version $CHART_VERSION \
     --wait --wait-for-jobs
+
+  # Validate the generated client id first, since the copy utility deletes the secret in config-server before copying.
+  if ! client_id_b64=$(kubectl -n $NS get secret resident-oidc-onboarder-key -o jsonpath='{.data.resident-oidc-clientid}'); then
+    echo "Unable to read resident-oidc-onboarder-key secret from $NS namespace; config-server is not changed. Please check the onboarder reports; EXITING;"
+    exit 1;
+  fi
+  if [[ -z $client_id_b64 ]]; then
+    echo "Resident OIDC Client ID is empty; config-server is not changed. Please check the onboarder reports; EXITING;"
+    exit 1;
+  fi
 
   echo Updating Resident OIDC Client ID in config-server
   $COPY_UTIL secret resident-oidc-onboarder-key $NS config-server

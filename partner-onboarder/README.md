@@ -19,15 +19,10 @@ On successful onboarding:
 * `mosip-resident-host` and `mosip-api-internal-host` are set in the `global` configmap of the `default` namespace.
 * Reports storage, either:
   * S3 details (host, region, bucket, access key & secret key), or
-  * an NFS directory for onboarder reports:
-    ```
-    mkdir -p /srv/nfs/mosip/<sandbox>/onboarder/
-    chmod 777 /srv/nfs/mosip/<sandbox>/onboarder
-    ```
-    and the following entry added to `/etc/exports` on the NFS server:
-    ```
-    /srv/nfs/mosip/<sandbox>/onboarder *(ro,sync,no_root_squash,no_all_squash,insecure,subtree_check)
-    ```
+  * an NFS backed storage class (e.g. `nfs-csi`) available in the cluster. The chart creates a PVC for the onboarder
+    reports using this storage class.
+* `openssl` is installed on the machine running `install.sh`. It is used to generate a unique password for the temporary
+  Keycloak partner manager user on every run.
 
 ## Overriding onboarding properties
 * The Resident OIDC partner, policy and OIDC client details are taken from the
@@ -56,7 +51,7 @@ On successful onboarding:
 * To re-run onboarding, delete the onboarder helm release using `./delete.sh` and run `./install.sh` again.
 
 # Troubleshootings
-* Once the onboarder job is completed, a detailed `html report` is prepared and stored in the provided S3 bucket / NFS directory.
+* Once the onboarder job is completed, a detailed `html report` is prepared and stored in the provided S3 bucket / NFS backed PVC.
 * Once the onboarder helm installation is completed, please check the reports to confirm successful onboarding.
 
 ### Commonly found issues

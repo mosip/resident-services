@@ -20,8 +20,16 @@ The Resident module contains the following services:
 
 Before starting the local setup, execute the required SQL scripts to initialize the database.
 
-- **Fresh install:** scripts are available in [db_scripts/mosip_resident](db_scripts/mosip_resident). Update `deploy.properties` and run `deploy.sh`.
-- **Upgrade of an existing database:** scripts are available in [db_upgrade_scripts/mosip_resident](db_upgrade_scripts/mosip_resident). Update `upgrade.properties` and run `upgrade.sh`.
+- **Fresh install:** scripts are available in [db_scripts/mosip_resident](db_scripts/mosip_resident). Update `deploy.properties` and run:
+  ```text
+  cd db_scripts/mosip_resident
+  bash deploy.sh deploy.properties
+  ```
+- **Upgrade of an existing database:** scripts are available in [db_upgrade_scripts/mosip_resident](db_upgrade_scripts/mosip_resident). Update `upgrade.properties` and run:
+  ```text
+  cd db_upgrade_scripts/mosip_resident
+  bash upgrade.sh upgrade.properties
+  ```
 
 ## Local Setup
 
