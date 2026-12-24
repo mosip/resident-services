@@ -11,7 +11,7 @@ DCS-214------Resident_DownloadUinCard_all_Valid_Smoke
 DCS-214------Resident_DownloadUinCardByEventId_uin_all_Valid_Smoke
 DCS-214------Resident_DownloadUinCardByEventId_vid_all_Valid_Smoke
 DCS-214------Resident_GetAidStage_Valid_Processed_RID_Smoke
-DCS-214------Resident_AuditLogValidation_All_Valid_Smoke
+DCS-214------Resident_AuditLogValidation_DownloadCard_All_Valid_Smoke
 PRINT-345------Resident_CredentialsStatus_euin_All_Valid_Smoke
 PRINT-345------Resident_CredentialsStatus_uin_All_Valid_Smoke
 PRINT-345------Resident_CredentialsStatus_QRcode_All_Valid_Smoke

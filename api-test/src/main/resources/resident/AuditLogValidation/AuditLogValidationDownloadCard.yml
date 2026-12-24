@@ -1,0 +1,13 @@
+AuditLogValidation:
+   Resident_AuditLogValidation_DownloadCard_All_Valid_Smoke:
+      endPoint: SELECT (SELECT COUNT(*) FROM audit.app_audit_log WHERE log_dtimes > '$AUDITCHECKPOINT$' AND app_id = '$AUDITAPPID$' AND event_id IN ($AUDITEVENTIDS$)) AS count, (SELECT to_char(MAX(log_dtimes), 'YYYY-MM-DD HH24:MI:SS.US') FROM audit.app_audit_log) AS checkpoint
+      uniqueIdentifier: TC_Resident_AuditLogValidation_02
+      description: Verify that the card download success audit event is logged in the audit database after the UIN card is downloaded by event ID
+      role: audit
+      restMethod: post
+      inputTemplate: resident/AuditLogValidation/AuditLogValidation
+      outputTemplate: resident/AuditLogValidation/AuditLogValidationResult
+      input: '{
+}'
+      output: '{
+}'
