@@ -800,7 +800,7 @@
 	</test>
 		<test name="AuditLogValidationAfterDownloadUinCardByEventId">
 		<parameter name="ymlFile"
-			value="resident/AuditLogValidation/AuditLogValidation.yml" />
+			value="resident/AuditLogValidation/AuditLogValidationDownloadCard.yml" />
 		<parameter name="auditEventIds" value="RES-SER-231" />
 		<classes>
 			<class
